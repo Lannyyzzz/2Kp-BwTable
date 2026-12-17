@@ -1,0 +1,135 @@
+#glaeser-dialog {
+  width: min(760px, 94vw, calc(85vh * .913872));
+}
+#glaeser-dialog .roman-portrait {
+  position: relative;
+  aspect-ratio: 1199 / 1312;
+}
+#glaeser-dialog .roman-portrait img {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  object-fit: fill;
+}
+#roman-plaque {
+  position: absolute;
+  left: 36.3%;
+  top: 33.2%;
+  width: 14.5%;
+  height: 13.1%;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+#roman-plaque:hover:not(:disabled) {
+  background: #eeb94b22;
+}
+#roman-plaque:focus-visible {
+  outline: 2px solid #fff1b0;
+  outline-offset: 2px;
+}
+.roman-eagle {
+  display: none;
+}
+
+@media screen {
+  body.roman-extra {
+    --olive-dark: #501d21;
+    --olive: #743235;
+    --olive-hover: #552025;
+    --paper: #f5ecdc;
+    --line: #cbb28c;
+    --ink: #3a241c;
+    --muted: #6a513d;
+    --light-olive: #edddbd;
+    --column-width: clamp(14px, 3.5vw, 48px);
+    background: radial-gradient(ellipse at 50% 20%, #fff8e9, var(--paper) 68%, #d2b58a);
+  }
+  .roman-extra::before,
+  .roman-extra::after {
+    content: "";
+    position: fixed;
+    top: 11vh;
+    bottom: 3vh;
+    width: var(--column-width);
+    z-index: 4;
+    pointer-events: none;
+    border-radius: 5px;
+    background:
+      linear-gradient(#826144, #fff1d2 32%, #aa8966 60%, #75563e) top / 100% 17px no-repeat,
+      linear-gradient(#8b6c4a, #f8e8ce 33%, #ba9a77 61%, #88694a) bottom / 100% 20px no-repeat,
+      repeating-linear-gradient(90deg, #a48669, #fff1db 18%, #d7bc99 34%) center / 82% 100% no-repeat;
+    filter: drop-shadow(0 3px 4px #61402555);
+  }
+  .roman-extra::before { left: 0; }
+  .roman-extra::after { right: 0; }
+  .roman-extra header {
+    border-bottom: 4px solid #b98a46;
+    background: linear-gradient(110deg, #43171c, #792b33 55%, #48191d);
+    padding-left: calc(var(--column-width) + 10px);
+  }
+  .roman-extra header p { color: #fff0d6; }
+  .roman-extra h1,
+  .roman-extra h2,
+  .roman-extra h3,
+  .roman-extra .sidebar a {
+    font-family: Georgia, "Times New Roman", serif;
+  }
+  .roman-extra .layout {
+    padding-inline: calc(var(--column-width) + 6px);
+  }
+  .roman-extra .sidebar {
+    position: relative;
+    align-self: start;
+    margin: 18px 4px 18px 0;
+    padding: 22px 10px 24px;
+    border-radius: 9px;
+    border: 1px solid #9a6c45;
+    background:
+      linear-gradient(90deg, #9f70444d, transparent 10%, #fff5d690 50%, transparent 90%, #9f70444d),
+      linear-gradient(#dec297, #f5e1b5 16%, #f5e3bf 86%, #d3ac74);
+    box-shadow: inset 0 0 13px #7f53283a, 0 4px 9px #62452835;
+  }
+  .roman-extra .sidebar::before,
+  .roman-extra .sidebar::after {
+    content: "";
+    position: absolute;
+    inset-inline: -4px;
+    height: 12px;
+    border: 1px solid #94633a;
+    border-radius: 7px;
+    background: linear-gradient(#8e5c34, #f6d29a 45%, #c29056 70%, #87532e);
+  }
+  .roman-extra .sidebar::before { top: -4px; }
+  .roman-extra .sidebar::after { bottom: -4px; }
+  .roman-extra .roman-eagle {
+    display: block;
+    margin: 0 auto 10px;
+    width: 110px;
+    height: 35px;
+    border-radius: 50%;
+    background:
+      url("glaeser.jpeg") 50.8% 72.5% / 280% auto no-repeat,
+      #75523f;
+    box-shadow: 0 0 0 1px #865b2e, 0 0 0 3px #f4dfb7;
+  }
+  .roman-extra .sidebar a:not([aria-current]) {
+    color: #572520;
+  }
+  .roman-extra .sidebar a[aria-current] {
+    background: #732b31;
+    color: #fff8e9;
+  }
+  .roman-extra .attendance-total-cards .tile {
+    background: #672e2c;
+    border-color: #672e2c;
+  }
+  @media (max-width: 720px) {
+    .roman-extra {
+      --column-width: clamp(10px, 2.4vw, 17px);
+    }
+    .roman-extra .sidebar { margin-inline: 0; }
+  }
+}

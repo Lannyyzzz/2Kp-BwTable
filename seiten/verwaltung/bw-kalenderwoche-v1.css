@@ -1,0 +1,2 @@
+.bw-calendar-week-number { display:block; font-size:.72rem; line-height:1.15; font-weight:700; color:#405634; white-space:nowrap; }
+.bw-calendar-week-number:empty { display:none; }

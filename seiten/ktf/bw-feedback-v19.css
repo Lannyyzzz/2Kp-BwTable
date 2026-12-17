@@ -1,0 +1,8 @@
+#bw-feedback-open{margin-inline-start:auto;white-space:nowrap}#bw-feedback-dialog{width:min(36rem,calc(100% - 2rem));max-height:90vh;overflow:auto;padding:1.25rem;border:1px solid #989e94;border-radius:.75rem;color:#242821;background:#fbfcf9}#bw-feedback-dialog::backdrop{background:#12161388}
+.bw-feedback-head{display:flex;align-items:center;justify-content:space-between;gap:1rem}.bw-feedback-head h2{margin:0}#bw-feedback-form{display:grid;gap:.7rem;margin-top:1rem}#bw-feedback-form label{display:grid;gap:.25rem}#bw-feedback-form :is(select,input,textarea){width:100%;box-sizing:border-box;font:inherit}#bw-feedback-form textarea{resize:vertical}.bw-feedback-format,#bw-admin-tabs{display:flex;gap:.4rem;flex-wrap:wrap}
+#bw-admin-tabs{padding:.75rem 1rem}#bw-admin-tabs button[aria-pressed=true]{font-weight:bold;text-decoration:underline}#bw-feedback-inbox details{padding:.75rem;margin:.5rem 0;border:1px solid #aeb5a9;border-radius:.5rem;overflow-wrap:anywhere}#bw-feedback-inbox summary{cursor:pointer;font-weight:600}#bw-feedback-inbox label{display:inline-block;margin:.75rem .5rem .3rem 0}#bw-feedback-inbox a{display:block;margin:.5rem 0}#bw-feedback-inbox[hidden],#bw-access-panel[hidden]{display:none!important}
+
+#bw-feedback-form .bw-feedback-settings{border:1px solid #aeb5a9;border-radius:.5rem;padding:.65rem}
+#bw-feedback-form .bw-feedback-settings summary{cursor:pointer;font-weight:600}
+#bw-feedback-form .bw-feedback-context{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin-top:.65rem}
+#bw-feedback-form .bw-feedback-context select{min-width:0}

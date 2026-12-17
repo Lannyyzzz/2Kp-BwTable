@@ -1,0 +1,51 @@
+.bw-listen-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit,minmax(min(100%,290px),1fr));
+  align-items: start;
+  gap: .8rem;
+}
+.bw-listen-station { display: grid; align-content: start; gap: .65rem; min-width: 0; }
+.bw-listen-station > :is(h3,h4) {
+  margin: 0;
+  padding: .3rem .5rem;
+  border-bottom: 1px solid #a9b29d;
+  overflow-wrap: anywhere;
+}
+.bw-listen-card, .bw-listen-form {
+  padding: .8rem;
+  min-width: 0;
+  border: 1px solid #c8ccbc;
+  border-radius: .65rem;
+  background: #fff;
+  color: #252b22;
+}
+.bw-listen-card-head { display:flex; align-items:start; justify-content:space-between; flex-wrap:wrap; gap:.3rem .55rem; }
+.bw-listen-card-head > :is(h4,h5) { margin: .15rem 0; font-size: 1rem; overflow-wrap: anywhere; }
+.bw-listen-card-actions { display:flex; justify-content:end; gap:.35rem; margin-inline-start:auto; }
+.bw-listen-card-actions button { padding: .27rem .5rem; min-height: 2rem; }
+.bw-listen-card p { margin: .35rem 0; overflow-wrap:anywhere; white-space: pre-wrap; }
+.bw-listen-card ul { margin-block: .35rem; }
+.bw-listen-status:empty { display: none; }
+.bw-listen-block + .bw-listen-block { margin-top: 1.15rem; }
+.bw-listen-forms {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));
+  gap:.75rem;
+  margin-block:1rem;
+}
+.bw-listen-form h3 { margin: 0 0 .45rem; }
+.bw-listen-form label { display:grid; gap:.2rem; margin-block:.45rem; }
+.bw-listen-form :is(input,textarea,select) { max-width: 100%; }
+.bw-listen-form output { display:block; margin-top:.45rem; }
+.bw-listen-form output:empty { display:none; }
+#bw-listen-print { display:none; }
+@media print {
+  body.bw-listen-printing { display:block!important; margin:0!important; background:white!important; color:black!important; }
+  body.bw-listen-printing > :not(#bw-listen-print) { display:none!important; }
+  body.bw-listen-printing > #bw-listen-print { display:block!important; font:11pt/1.35 system-ui,sans-serif; }
+  #bw-listen-print h1 { margin:0 0 .3em; font-size:19pt; }
+  #bw-listen-print table { width:100%; border-collapse:collapse; }
+  #bw-listen-print thead { display:table-header-group; }
+  #bw-listen-print tr { break-inside:avoid; }
+  #bw-listen-print :is(th,td) { text-align:left; padding:6pt 4pt; border-bottom:1px solid #61705b; }
+}

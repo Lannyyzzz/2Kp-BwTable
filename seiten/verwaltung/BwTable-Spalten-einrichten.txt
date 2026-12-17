@@ -1,0 +1,71 @@
+Abfrage-Assistent V14 – BwTable-Spalten einrichten
+
+Tabelle: Personal_Vorlagen
+Neue Spalte: Zugriffsberechtigt
+Spaltentyp: Mehrfachauswahl
+Optionen, jeweils einzeln und genau so geschrieben:
+
+  Allgemein
+  Personal
+  Ausbildung
+  KTF
+  Material
+
+Standardwert: leer lassen. Beim Speichern im Abfrage-Assistenten ist mindestens eine
+Gruppe auszuwählen. Bei bestehenden Vorlagen die gewünschten Optionen direkt
+in BwTable nachtragen. Bis dahin sind sie im Abfrage-Assistenten nur für Administratoren sichtbar.
+
+Vorhandene Spalten zur Kontrolle:
+
+  Name          Text (erste Spalte)
+  Datei         Datei
+  Tabellenname  Text
+  Tabelle       Checkbox
+
+Für die drei zusätzlichen Datenquellen Feinplanung, Ausbildungen und
+Buchungen sind keine neuen Spalten nötig. Die Tabellen brauchen Lesefreigaben
+für die HTML-Seite. Zugriffsberechtigt zum Lesen und Speichern freigeben.
+
+Neue Tabelle: Personal_Favoriten
+
+  Name     Text (erste Spalte, wird beim Markieren gesetzt)
+  Nutzer   Verknüpfung zu 2Kp Personal (ein Eintrag)
+  Vorlage  Verknüpfung zu Personal_Vorlagen (ein Eintrag)
+
+Keine Auswahloptionen oder Standardwerte erforderlich. Die HTML-Seite
+benötigt Lese-, Anlage- und Löschrechte für Personal_Favoriten sowie
+Schreibrechte für die Linkspalten Nutzer und Vorlage.
+
+Für Vorlage aktualisieren sind das neue Funktionsrecht Abfragevorlagen
+aktualisieren, die Freigabe Abfragevorlagen laden sowie Lesen und Bearbeiten
+von Personal_Vorlagen → Datei nötig. Dafür ist keine zusätzliche Spalte nötig.
+Umsortieren, Rückgängig, Wiederholen und Schnellvorschau brauchen keine Spalten.
+
+In Verwaltung V64 unter Rechte/Rollen → Abfrage-Assistent die benötigten Funktionen
+unter Datenquellen und Vorlagengruppen auswählen. Die fünf Datenquellenrechte
+und die fünf Gruppenrechte werden dort einzeln angeklickt. Für Vorlagen
+zusätzlich Abfragevorlagen laden beziehungsweise speichern freigeben.
+
+Zusätzlich für rollenspezifische Seitentitel
+
+  Tabelle: Rechte_Rollen
+  Neue Spalte: Seitentitel
+  Typ: Langtext
+  Standardwert: leer
+  Auswahloptionen: keine
+
+Die Spalte für Abfrage-Assistent und Verwaltung zum Anzeigen freigeben,
+für Verwaltung zusätzlich zum Bearbeiten. In Verwaltung → Funktionskatalog
+die Rolle wählen und „Angezeigter Seitentitel für Abfrage-Assistent“ befüllen.
+Das technische Format wird von der Oberfläche automatisch geschrieben.
+
+Funktionsrechte:
+  Verwaltung → Zugriffsmatrix verwalten (zugriffsmatrix-verwalten)
+    zum Pflegen der Titel und Funktionsrechte.
+  Abfrage-Assistent → Seite (seite), Abfragen (abfragen) und eine
+    Datenquelle zum Öffnen und Verwenden des Assistenten.
+  Vorlagen laden, speichern und aktualisieren bleiben separat zuweisbar.
+  Für die Titelanzeige ist kein zusätzliches Funktionsrecht erforderlich.
+
+Beispiel: Personalabfragen für eine Rolle, Ausbildungsabfragen für eine andere.
+Bei zwei unterschiedlichen Titeln aus aktiven Rollen gilt „Abfrage-Assistent“.

@@ -1,0 +1,61 @@
+:root{color:#262e24;background:#eef0e7;font:15px system-ui,sans-serif;--olive:#435b39;--border:#cbd2c4}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:linear-gradient(#f2f2e9df,#f2f2e9ed),url("bundeswehr-tarn-polygon.jpg") center/cover fixed #f0f2e9}
+main{max-width:1440px;margin:auto;padding:16px clamp(12px,2.5vw,32px)}
+#forms-nav{background:#282e24;border-top:1px solid #ffffff22}
+.forms-nav-inner{display:flex;flex-wrap:wrap;gap:.3rem;max-width:1440px;margin:auto;padding:7px clamp(12px,2.5vw,32px)}
+#forms-nav button{color:white;background:transparent;border-color:transparent;padding:7px 12px;font-weight:650}
+#forms-nav button[aria-current="page"]{background:#697953}
+#forms-nav button:hover:not(:disabled){border-color:#87937c}
+.actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin:8px 0}
+section{background:#fff;border:1px solid var(--border);border-radius:11px;padding:clamp(12px,2vw,24px)}
+h2,h3{margin:0 0 10px}
+h3{margin-top:14px;font-size:1rem}
+button,input,select{font:inherit;border:1px solid #aeb8a9;border-radius:6px;padding:7px 10px;max-width:100%}
+button{color:#284022;background:#e6ecdf;cursor:pointer}
+button:disabled{opacity:.55;cursor:default}
+button:hover:not(:disabled){background:#d4e1ce}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #507aa7;outline-offset:2px}
+label{display:grid;gap:4px;margin:9px 0}
+#status{margin:0 0 10px;white-space:pre-wrap}
+#status:empty{display:none}
+#status[data-error="true"]{color:#842d1d;background:#fff2e9;padding:8px;border-radius:6px}
+.pdf-layout{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:20px;align-items:start}
+#run .pdf-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
+#run-view,#editor-view{min-width:0}
+.sheet{position:relative;margin:0 auto;width:100%;max-width:850px;box-shadow:0 1px 5px #0003;background:white}
+.sheet canvas{width:100%;height:auto;display:block}
+#editor-view .sheet canvas{cursor:crosshair}
+.marker{position:absolute;transform:translate(-50%,-50%);background:#e5efdc;border:1px solid var(--olive);padding:1px 5px;font-size:12px}
+.people{max-height:17rem;overflow:auto;border:1px solid var(--border);border-radius:6px;padding:0 8px}
+.people label,.inline-check{display:flex;align-items:center}
+#mapping-list,#templates-list{margin:0;padding:0;list-style:none}
+#mapping-list li,#templates-list>div{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid #e2e8de;overflow-wrap:anywhere}
+#mapping-list li span{flex:1}
+#place-help{font-size:.92rem;color:#546450}
+@media(max-width:850px){.pdf-layout,#run .pdf-layout{grid-template-columns:1fr}}
+
+:is(#mail-dialog,#archive-dialog){width:min(36rem,calc(100% - 2rem));max-height:90vh;padding:1.25rem;border:1px solid var(--border);border-radius:.75rem;color:#242821;background:#fbfcf9}
+:is(#mail-dialog,#archive-dialog)::backdrop{background:#12161388}
+#mail-file{font-weight:650;overflow-wrap:anywhere}
+.mail-action{color:#284022;padding:7px 10px}
+
+[data-bw-access-pending] :is(main,header,#forms-nav){visibility:hidden}
+#templates-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}
+#templates-list>div{display:grid;align-content:space-between;align-items:start;gap:12px;padding:14px;border:1px solid var(--border);border-radius:8px;background:#f8faf5}
+#templates-list .actions{margin:0}
+.widget-frame{position:absolute;margin:0;padding:0;border:1px solid #57715380;border-radius:2px;background:#c5d6b82b;touch-action:none;cursor:grab}
+.widget-frame:hover:not(:disabled),.widget-frame[aria-pressed=true]{border:2px solid #416638;background:#bccfb84d;outline:none}
+.widget-frame:focus-visible{outline:2px solid #406a94}
+.widget-frame:active{cursor:grabbing}
+
+.marker{touch-action:none;cursor:grab}.marker:active{cursor:grabbing}
+
+.template-role-choice{display:flex;align-items:center;gap:.45rem}.template-role-choice input{width:auto}#templates-list small{color:#4b5e41}
+
+#run-check:not([hidden]) { margin-block:.65rem; padding:.7rem; border:1px solid #bec7b7; border-radius:.45rem; background:#f6f7f3; }
+#run-check h3 { margin:.1rem 0 .4rem; }
+
+#run-people-query { width:100%; min-width:0; }
+#run-people-query-status:empty { display:none; }

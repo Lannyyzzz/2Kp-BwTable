@@ -1,0 +1,12 @@
+.zuordnung-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.zuordnung-auswahl{display:flex;flex-wrap:wrap;gap:.45rem;margin:.5rem 0}
+.zuordnung-ziele{max-height:22rem;overflow:auto;margin-top:.5rem}
+.zuordnung-ziele label,.zuordnung-ohne-modul{display:flex;align-items:center;gap:.5rem;margin:.3rem 0}
+.zuordnung-ziele input[type=checkbox],.zuordnung-ohne-modul input[type=checkbox]{width:auto;margin:0}
+#bw-trainers-panel>.zuordnung-grid{margin:.75rem 0}
+#bw-trainers-panel fieldset{min-width:0}
+#bw-affiliation-panel .zuordnung-grid ul{display:flex;flex-wrap:wrap;gap:.45rem;padding:0}
+#bw-affiliation-panel .zuordnung-person{display:inline-flex;align-items:center;gap:.4rem;border:1px solid #5b8252;border-radius:6px;padding:.2rem .55rem .2rem .25rem;margin:0}
+#bw-affiliation-panel .zuordnung-person button{padding:.1rem .35rem}
+.zuordnung-grid li{margin:.35rem 0}
+@media(max-width:720px){.zuordnung-grid{grid-template-columns:1fr}}

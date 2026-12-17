@@ -1,0 +1,160 @@
+body { margin: 0; color: #242820; font: 15px system-ui, sans-serif; background: #e9ebe5; }
+main { max-width: 1540px; margin: auto; padding: 1.25rem; }
+[hidden] { display: none !important; }
+.toolbar, .fields { display: flex; flex-wrap: wrap; align-items: end; gap: .65rem; margin-bottom: 1rem; }
+.panel { background: white; border: 1px solid #c9cfc2; border-radius: .55rem; padding: 1rem; min-width: 0; }
+.lists { display: grid; grid-template-columns: minmax(0,1fr); gap: 1rem; align-items: start; }
+.table-wrap { overflow-x: auto; }
+button, select, input { font: inherit; }
+main button, main select, main input { border: 1px solid #9fa997; border-radius: .35rem; padding: .4rem .55rem; }
+main button { color: #fff; background: #465339; cursor: pointer; }
+main button:disabled { opacity: .55; cursor: default; }
+main input { max-width: 100%; box-sizing: border-box; }
+main label { display: grid; gap: .3rem; }
+table { border-collapse: collapse; width: 100%; }
+td, th { text-align: left; vertical-align: top; border-bottom: 1px solid #dfe3da; padding: .38rem; }
+th { background: #edf0e9; }
+.suggestions { display: grid; gap: .2rem; }
+.suggestions button[aria-selected="true"] { outline: 2px solid #19271a; outline-offset: -2px; }
+@media print {
+  body.printing > :not(main), body.printing main > :not(#druck) { display: none !important; }
+  body.printing { background: white; font-size: 11pt; }
+  tr { break-inside: avoid; }
+  thead { display: table-header-group; }
+}
+.roster-table :is(th,td):first-child {
+  border-right: 2px solid #aeb8a4;
+  background: #edf0e9;
+  font-weight: 600;
+}
+.roster-table .area-end td { border-bottom: 3px solid #929f85; }
+.vacancy-project { margin-bottom: 1rem; }
+.vacancy-project h3 { margin: 0; }
+.vacancy-lists { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: clamp(.35rem, 2vw, 1rem); }
+.vacancy-list { display: flex; flex-direction: column; align-items: flex-start; gap: .55rem; background: #f4f6f1; border: 1px solid #c9cfc2; border-radius: .45rem; padding: clamp(.4rem, 2vw, .9rem); overflow-wrap: anywhere; }
+.vacancy-list h4 { margin: 0; }
+.vacancy-count { color: #31432b; background: #e0e8da; border-radius: .3rem; padding: .2rem .4rem; font-weight: 600; }
+.vacancy-areas { list-style: none; margin: 0; padding: 0; width: 100%; }
+.vacancy-areas li { display: flex; gap: .3rem; justify-content: space-between; padding: .28rem 0; border-top: 1px solid #dfe3da; }
+.vacancy-list button { margin-top: auto; }
+.personal-nav { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: .3rem; background: #282e24; padding: 7px clamp(12px,3vw,36px); border-top: 1px solid #ffffff22; }
+.personal-nav button { color: white; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 7px 12px; font-weight: 650; cursor: pointer; }
+.personal-nav button[aria-current="page"] { background: #697953; }
+.personal-nav button:hover { border-color: #87937c; }
+[data-bw-access-pending] .personal-nav { visibility: hidden; }
+.category-nav { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid #aeb8a4; margin: .75rem 0; }
+.category-nav button { border-radius: .45rem .45rem 0 0; background: #eff2eb; color: #242820; border-bottom: 0; }
+.category-nav button[aria-current="page"] { background: #465339; color: white; }
+main .option-toggle { display: flex; align-items: center; gap: .4rem; }
+.project-cards { display: grid; grid-template-columns: repeat(auto-fill,minmax(min(100%, 220px),1fr)); gap: .7rem; margin-bottom: 1rem; }
+.project-card-item { display: grid; align-content: start; gap: .25rem; }
+main button.project-card { display: grid; gap: .35rem; text-align: left; padding: .8rem; background: white; color: #242820; border-left: 5px solid #62774f; }
+main button.project-card[aria-pressed="true"], main button.project-card:hover { background: #edf2e8; }
+@media print { body.printing > .personal-nav { display: none; } }
+.period-editor { display: grid; gap: .45rem; margin-top: .5rem; min-width: 10rem; }
+.period-editor fieldset { display: grid; gap: .3rem; padding: .4rem; border: 1px solid #c9cfc2; }
+.period-editor-rows { display: grid; gap: .45rem; }
+.roster-summary { display: grid; grid-template-columns: 1fr auto; gap: .45rem; margin-bottom: 1rem; }
+.roster-summary progress { grid-column: 1 / -1; width: 100%; height: .55rem; accent-color: #62774f; }
+.roster-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 220px),1fr)); gap: .75rem; align-items: start; }
+.roster-card { overflow: hidden; min-width: 0; border: 1px solid #c9cfc2; border-radius: .55rem; background: #f5f7f2; }
+.roster-card h3 { margin: 0; padding: .55rem .65rem; background: #e7ede2; border-left: 5px solid #62774f; font-size: .95rem; }
+.roster-slot { display: grid; gap: .35rem; padding: .55rem; border-top: 1px solid #dfe3da; }
+.roster-entry { display: grid; justify-items: start; gap: .3rem; padding: .4rem; border-radius: .3rem; background: #fff; border: 1px dashed #a79e86; }
+.roster-entry[data-occupied="true"] { border: 1px solid #b5c5b0; }
+.roster-identity { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; overflow-wrap: anywhere; }
+.roster-badge { border-radius: 999px; padding: .12rem .45rem; color: #564012; background: #f3ead4; font-size: .8rem; }
+.roster-entry[data-occupied="true"] .roster-badge { color: #30482d; background: #e2edde; }
+.roster-entry-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem; width: 100%; }
+.roster-entry-actions > div { flex: 1 1 4.5rem; min-width: 0; }
+.roster-entry-actions input[type="search"] { box-sizing: border-box; width: 100%; min-width: 0; }
+main .roster-entry-actions > button { flex: 0 0 auto; padding: .3rem .4rem; font-size: .85rem; }
+.roster-save { position: sticky; bottom: 0; z-index: 2; display: flex; align-items: center; flex-wrap: wrap; gap: .55rem; margin-top: 1rem; padding: .75rem; background: #e7ede2; border: 1px solid #aeb8a4; }
+.jahres-status:empty { display: none; }
+.jahres-status { margin: 0 0 .75rem; padding: .5rem .75rem; border-left: 3px solid #62774f; background: #edf2e8; }
+.open-project { margin: 1.15rem 0 1.6rem; }
+.open-project h3 { margin-bottom: .3rem; }
+.open-slot-card { border-left: 5px solid #62774f; }
+#personal-table-tabs { display: flex; flex-wrap: wrap; gap: .3rem; }
+.personal-nav button:focus-visible { outline: 2px solid #fff; outline-offset: -2px; }
+.vacancy-list { margin: 0; }
+
+.roster-cards { grid-template-columns: minmax(0,1fr); }
+.roster-card { display: grid; grid-template-columns: minmax(7rem, 11rem) minmax(0,1fr); }
+.roster-card h3 { overflow-wrap: anywhere; }
+.roster-slots { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 12rem),1fr)); align-items: start; }
+.roster-slot { min-width: 0; border-top: 0; border-left: 1px solid #dfe3da; }
+.roster-table th[scope="rowgroup"] { vertical-align: middle; background: #edf0e9; }
+.roster-table tbody + tbody { border-top: 2px solid #929f85; }
+@media (max-width: 530px) {
+  .roster-card { grid-template-columns: minmax(0,1fr); }
+}
+
+main button.project-card { box-sizing: border-box; min-width: 0; height: 8.5rem; grid-template-rows: 3.2rem minmax(0, 1fr); align-content: start; }
+.project-card-title { min-width: 0; overflow: hidden; overflow-wrap: anywhere; }
+.project-card-title strong { display: block; line-height: 1.15; }
+
+.roster-entry { position: relative; }
+main button.roster-person-hit-area { position: absolute; inset: 0; z-index: 1; width: 100%; border: 0; border-radius: inherit; padding: 0; background: transparent; cursor: pointer; }
+main button.roster-person-hit-area:hover { background: #61765012; }
+main button.roster-person-hit-area:focus-visible { outline: 2px solid #4f6744; outline-offset: -2px; }
+.roster-entry > .roster-entry-actions, .roster-entry > .period-editor { position: relative; z-index: 2; }
+.roster-entry > .roster-entry-actions { pointer-events: none; }
+.roster-entry > .roster-entry-actions > * { pointer-events: auto; }
+#roster-person-dialog { box-sizing: border-box; width: min(45rem, calc(100% - 2rem)); max-height: 85dvh; padding: 0; border: 1px solid #879478; border-radius: .75rem; background: #f7f9f4; color: #242820; }
+#roster-person-dialog::backdrop { background: #20271cb3; }
+.roster-person-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: 1.15rem 1.4rem; background: #e7ede2; border-bottom: 1px solid #c9cfc2; }
+.roster-person-heading h2 { margin: 0; overflow-wrap: anywhere; }
+#roster-person-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,14rem),1fr)); gap: .65rem; margin: 0; padding: 1.2rem 1.4rem; }
+#roster-person-fields > div { min-width: 0; padding: .65rem .8rem; border: 1px solid #dfe3da; border-radius: .4rem; background: #fff; }
+#roster-person-fields dt { font-size: .85rem; color: #47543d; }
+#roster-person-fields dd { margin: .15rem 0 0; font-weight: 650; overflow-wrap: anywhere; }
+.roster-training { justify-self: end; color: #34442c; overflow-wrap: anywhere; }
+#roster-export-dialog { box-sizing: border-box; width: min(28rem, calc(100% - 2rem)); padding: 1.25rem; border: 1px solid #879478; border-radius: .6rem; }
+#roster-export-link:not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  box-sizing: border-box;
+  margin-bottom: .75rem;
+  padding: .55rem 1rem;
+  border-radius: .4rem;
+  background: #394d31;
+  color: #fff;
+  font-weight: 700;
+  text-decoration: none;
+}
+#roster-export-link:hover { background: #2d4026; }
+#roster-export-link:focus-visible { outline: 2px solid #394d31; outline-offset: 3px; }
+
+.roster-slot[hidden],.roster-card[hidden],.fields fieldset[hidden]{display:none}
+.roster-review,.harbor-stop{margin-block:1rem;padding:.7rem;border:1px solid #c9cfc2;border-radius:.45rem}
+.roster-conflict{margin:0;color:#7a2c25;font-size:.85rem}
+.fields textarea{box-sizing:border-box;width:100%;min-width:0}
+.period-editor .toolbar input[type=date]{max-width:100%}
+
+.project-card-item { position: relative; }
+main button.project-card-delete { position: absolute; top: .25rem; right: .25rem; width: 1.7rem; height: 1.7rem; padding: 0; line-height: 1; background: #fff; color: #692d27; border: 1px solid #a87f76; }
+.project-card-item:has(.project-card-delete) .project-card-title { margin-inline-end: 1.5rem; }
+#roster-export-open:not([hidden]) { display: inline-flex; margin: 0 .4rem .75rem; padding: .55rem .8rem; border: 1px solid #394d31; border-radius: .4rem; color: #394d31; text-decoration: none; }
+
+.roster-slot { position:relative; }
+main button.roster-split-more { position:absolute; z-index:3; right:.3rem; top:.3rem; padding:.25rem .4rem; }
+.roster-slot:has(.roster-split-more) > .roster-entry .roster-identity { padding-right:2.4rem; }
+.roster-slot > dialog { width:min(38rem, calc(100% - 2rem)); max-height:85dvh; }
+.person-assignment-form { padding:0 1.4rem 1.2rem; }
+
+.split-coverage { padding:.45rem .6rem; border-inline-start:3px solid #627854; background:#f1f4ec; }
+.split-warning { border-color:#a66a42; }
+.split-message:not([hidden]) { color:#8b4424; margin:.2rem 0; }
+#roster-export-diagnostic:empty { display:none; }
+
+#roster-person-fields :is(select,textarea) { box-sizing:border-box; width:100%; min-width:0; margin-top:.15rem; padding:.45rem .55rem; background:#f7f9f4; color:#242820; border:1px solid #aeb9a6; border-radius:.35rem; font:inherit; }
+#roster-person-fields textarea { resize:vertical; }
+#roster-person-fields .roster-person-comment { grid-column:1 / -1; }
+#person-assignment-actions[hidden], #person-assignment-status:empty { display:none; }
+
+.period-editor .split-person-name { display:block; font-size:1.04rem; line-height:1.3; margin:.35rem 0; overflow-wrap:anywhere; }
+.period-editor fieldset > [hidden] { display:none; }
+
+.harbor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;align-items:start}.harbor-stop>summary{cursor:pointer;font-weight:650}.harbor-stop form{flex-wrap:wrap}@media(max-width:850px){.harbor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.harbor-grid{grid-template-columns:1fr}}

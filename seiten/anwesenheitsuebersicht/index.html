@@ -1,0 +1,407 @@
+<!doctype html>
+<html data-bw-access-pending lang="de">
+<head>
+<meta charset="utf-8">
+<script src="bw-native-date-picker.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anwesenheitsübersicht</title><link rel="stylesheet" href="basis-rollenvorschau.css"><link rel="stylesheet" href="basis-diagnose.css"><script src="basis-diagnose-1.js"></script>
+
+<!-- Paketversion: BASIS V9 · SDK 1.0.2 -->
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf1f5;color:#18283a;font:15px system-ui,sans-serif}header{background:#10263b;color:white;padding:24px max(24px,calc((100vw - 1200px)/2));display:flex;align-items:center;gap:18px}header img{width:58px;height:68px;object-fit:contain}h1,h2,h3,p{margin:0 0 12px}h1{font-size:clamp(23px,4vw,36px);margin-bottom:4px}header p{margin:0;color:#c9d8e7}main{max-width:1248px;margin:auto;padding:24px}.cards,.split,.dates{display:grid;gap:12px}.cards{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:20px}.split,.dates{grid-template-columns:repeat(2,minmax(0,1fr))}article,form,.tile{background:white;border:1px solid #d5dfe8;border-radius:10px;padding:16px}.tile strong{display:block;font-size:27px}.tile:last-child{background:#173d57;color:white}.section{margin-top:26px}.tables{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left}th,td{padding:9px;border-bottom:1px solid #e2e8ee;vertical-align:top}th{background:#edf3f7}td{white-space:pre-line;overflow-wrap:anywhere}hr{border:0;border-top:2px solid #bdcbd8;margin:32px 0}label{display:block}input,textarea,select,button{font:inherit}input:not([type=checkbox]),textarea,select{width:100%;padding:8px;border:1px solid #aabaca;border-radius:5px;margin:4px 0 12px}fieldset{border:0;padding:0;margin:0;min-width:0}.people{max-height:170px;overflow:auto;border:1px solid #d5dfe8;border-radius:5px;padding:8px;margin:5px 0 12px}.people label{padding:3px}button{background:#175477;color:white;border:0;border-radius:6px;padding:9px 14px;cursor:pointer}button:disabled{opacity:.5;cursor:default}.toolbar{display:flex;align-items:center;gap:12px;margin-bottom:18px}.toolbar p,output{margin:0}output{display:block;margin-top:8px}.muted{color:#506478}.error{color:#a12323}@media(max-width:720px){.split{grid-template-columns:1fr}.cards{gap:5px}.tile{padding:8px}main{padding:14px}}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.sidebar{background:#10263b;color:#c9d8e7;padding:24px 14px}
+.sidebar ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.sidebar a,.sidebar span{display:block;border-radius:6px;padding:10px 12px}
+.sidebar a{background:#254b65;color:#fff;text-decoration:none;font-weight:600}
+.sidebar span{color:#afc4d5}
+header{padding:24px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.sidebar{padding:10px}.sidebar ul{display:flex;flex-wrap:wrap}}
+.person-picker{border:1px solid #aabaca;border-radius:6px;margin:6px 0 12px}
+.person-picker summary{padding:9px;cursor:pointer}
+.person-picker .people{margin:0;border:0;border-top:1px solid #d5dfe8;border-radius:0}
+.daily-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8rem),1fr));gap:6px}
+.daily-person{display:grid;grid-template-rows:subgrid;grid-row:span 2;gap:0;background:white;border:1px solid #d5dfe8;border-radius:6px;overflow-wrap:anywhere}
+.daily-person strong,.daily-person span{padding:6px 8px}
+.daily-person strong{background:#e1eaf1}
+.booking-panel summary{cursor:pointer;font-size:1.2rem;font-weight:650}
+.booking-panel form{border:0;padding:12px 0 0}.cancel-table button{white-space:nowrap}
+.sidebar a:not([aria-current]){background:transparent;color:#c9d8e7;font-weight:400}
+main.timeline-page{max-width:none}
+.timeline-scroll{overflow:auto;margin:12px 0}
+.timeline-scroll table{min-width:1100px;text-align:center}
+.timeline-scroll th:first-child{position:sticky;left:0;background:#edf3f7;text-align:left;min-width:110px}
+.timeline-scroll td,.timeline-scroll th{padding:5px;white-space:nowrap}
+.timeline-scroll .weekend{background:#edf1f5}
+.timeline-scroll .holiday{background:#f2e9d7}
+[hidden]{display:none!important}.view-options{margin-bottom:16px}.view-options summary{cursor:pointer}.view-options label{display:inline-block;margin:8px 12px 0 0}
+
+body{font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:1.45}
+h1{font-size:clamp(1.4rem,3vw,2rem);font-weight:700}
+h2,.booking-panel summary{font-size:1.125rem;font-weight:650}
+h3{font-size:1rem;font-weight:650}
+th,summary,button{font-weight:600}
+header{position:relative;padding-right:76px}
+.view-options{position:absolute;top:16px;right:20px;margin:0;z-index:5;color:#18283a}
+.view-options summary{display:grid;place-items:center;list-style:none;width:42px;height:42px;margin-left:auto;color:white;background:#254b65;border-radius:8px;font-size:24px}
+.view-options summary::-webkit-details-marker{display:none}
+.options-popover{position:absolute;right:0;top:48px;width:min(280px,85vw);padding:14px;background:white;border:1px solid #d5dfe8;border-radius:8px;box-shadow:0 8px 24px #10263b33}
+.view-options label{display:block;margin:6px 0}
+.timeline-legend{display:flex;flex-wrap:wrap;gap:8px 14px}
+.timeline-legend span{display:inline-flex;align-items:center;gap:6px}
+.timeline-legend .legend-toggle{display:inline-flex;align-items:center;gap:6px;padding:4px 7px;background:#fff;color:#252b22;border:1px solid var(--line)}
+.timeline-legend .legend-toggle[aria-pressed="false"]{text-decoration:line-through;background:#e6e9dc}
+.timeline-legend .legend-toggle[aria-pressed="false"] i{opacity:.4}
+.timeline-scroll td{padding:5px 0}
+.booking-bar,.booking-slot{display:block;height:12px;margin:2px 0}
+.booking-bar{position:relative;z-index:2;background:var(--booking-color);border-block:1px solid #18334950}
+.booking-bar.start{margin-left:3px;border-left:1px solid #18334950;border-radius:4px 0 0 4px}
+.booking-bar.end{margin-right:3px;border-right:1px solid #18334950;border-radius:0 4px 4px 0}
+.booking-bar.start.end{border-radius:4px}
+.timeline-legend i{width:16px;height:12px;background:var(--booking-color);border:1px solid #18334950;border-radius:3px}
+
+:root{--olive-dark:#282e24;--olive:#48543a;--olive-hover:#39452e;--paper:#f2f2e9;--line:#c8ccbc;--ink:#252b22;--muted:#535d4e;--light-olive:#e6e9dc}
+body{background:var(--paper);color:var(--ink)}
+header,.sidebar{background:var(--olive-dark)}
+header p,.sidebar span,.sidebar a:not([aria-current]){color:#d2d7c9}
+.sidebar a,.view-options summary,button,.tile:last-child{background:var(--olive);color:white}
+button:hover:not(:disabled){background:var(--olive-hover)}
+article,form,.tile,.daily-person,.person-picker,.options-popover{border-color:var(--line)}
+.options-popover{color:var(--ink);max-height:70vh;overflow:auto}
+.group-settings,.initiative-settings{border-top:1px solid var(--line);margin-top:12px;padding-top:6px}
+.group-settings legend,.initiative-settings legend{font-weight:650}
+.muted{color:var(--muted)}
+th,.daily-person strong,.timeline-scroll th:first-child{background:var(--light-olive)}
+.timeline-scroll .weekend{background:#eceee6}
+.timeline-scroll .holiday{background:#eee4ce}
+input:not([type=checkbox]),textarea,select{border-color:#a9b29d}
+input[type=checkbox]{accent-color:var(--olive)}
+.attendance-top{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:16px;align-items:start}
+.attendance-top:has(> [hidden]){grid-template-columns:minmax(0,1fr)}
+#counts h2{margin-bottom:5px}
+.cards{gap:6px;margin-bottom:12px}
+.tile{padding:6px;text-align:center;font-size:.8rem}
+.tile strong{font-size:1.25rem;line-height:1.2;margin-top:2px}
+#presence{padding:12px}
+#presence .person-picker{margin:4px 0 8px}
+@media(max-width:900px){.attendance-top{grid-template-columns:minmax(0,1fr)}}
+.timeline-scroll.week table{min-width:450px}
+#timeline .toolbar{flex-wrap:wrap}
+#timeline-mode{margin:0;width:auto}
+button.booking-bar{width:100%;padding:0;border-radius:0}
+button.booking-bar.start{width:calc(100% - 3px)}
+button.booking-bar.end{width:calc(100% - 3px)}
+button.booking-bar.start.end{width:calc(100% - 6px)}
+button.booking-bar:hover:not(:disabled){background:var(--booking-color);filter:brightness(.9)}
+#booking-details{max-width:min(540px,90vw);border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+#booking-details::backdrop{background:#0006}
+#booking-detail-rows article{margin-bottom:10px;overflow-wrap:anywhere}
+.availability{margin-bottom:16px}.availability form{border:0;padding:12px 0}.availability summary{cursor:pointer}.timeline-filters input,.timeline-filters select{margin-bottom:0}
+
+.capacity-card{display:grid;gap:6px;margin:8px 0;padding:10px 12px}
+.capacity-heading{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.capacity-bar{display:flex;min-height:14px;border-radius:5px;overflow:hidden;background:#e7ebdf}
+.capacity-bar span{flex:1;min-width:0;border-right:1px solid #fff7}
+.capacity-free{background:#678153}.capacity-away{background:#ba745d}
+.capacity-days{font-size:.85rem;color:var(--muted);margin:0}
+.capacity-person{display:flex;gap:12px;justify-content:space-between}
+.capacity-day-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;margin-bottom:16px}
+.capacity-day-list details{padding:8px;border:1px solid var(--line);border-radius:6px}
+.capacity-slot-list{display:grid;gap:8px;padding-left:20px}
+.capacity-slot-list p{margin:4px 0}
+.daily-status{display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px}.daily-person .status-chip{padding:2px 6px;border-radius:4px;background:var(--booking-color);color:#18283a;font-weight:650}.daily-person .status-missing{background:#bd202b;color:white}
+.capacity-options{margin-bottom:12px;padding:8px;border:1px solid var(--line);border-radius:6px}.capacity-options summary{margin-bottom:6px}.capacity-group-select{font-weight:650}
+.header-date{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}.header-date button{padding:4px 9px;font-size:.85rem}.debug-off #status[data-technical]{display:none}
+#sdk-panel section{position:absolute;right:0;width:min(26rem,75vw);max-height:65vh;overflow:auto;padding:.8rem;background:white;color:#25311e;border:1px solid #889581;border-radius:.4rem}
+.capacity-actions{display:flex;flex-wrap:wrap;gap:8px}.capacity-reset,.capacity-reset:hover:not(:disabled){background:var(--light-olive);color:var(--ink)}
+.sidebar .nav-divider{border-top:1px solid #ffffff40;margin-top:8px}.sidebar .nav-divider span{font-size:.8rem;font-weight:650}.sidebar li[aria-disabled="true"] span{opacity:.65}
+@media(max-width:720px){.sidebar .nav-divider{width:100%}}
+.daily-person .daily-name{background:var(--light-olive);padding:6px 8px}.daily-person .daily-name strong{padding:0}.daily-name small{display:block;color:var(--muted)}.person-suggestion{font-size:.85rem;margin-top:-7px}
+.daily-departments{display:grid;gap:12px}
+.daily-department{min-width:0;margin:0;padding:10px;border:2px solid #879478;border-radius:9px;background:#f8f9f3;break-inside:avoid}
+.daily-department legend{padding:0 8px;color:var(--olive-dark);font-size:.95rem;font-weight:750}
+.daily-department .daily-grid{margin-top:2px}
+.timeline-scroll th:not(:first-child),.timeline-scroll td{position:relative;border-left:1px solid #d4d9cc}
+.timeline-scroll .today-column::before{content:"";position:absolute;z-index:1;top:0;bottom:0;left:50%;width:3px;transform:translateX(-1.5px);background:#c51f2f;box-shadow:0 0 0 1px #ffffff80;pointer-events:none}
+.timeline-scroll th.today-column::before{top:0}
+.initiative-timeline{border-color:#9aa68d;background:#f8f9f3}
+.initiative-timeline th:first-child{min-width:130px;background:#dfe5d5}
+.initiative-timeline td{min-width:24px}
+button.initiative-bar{height:16px;box-sizing:border-box;line-height:1;text-align:center}
+.initiative-count{display:inline-block;padding:0 2px;border-radius:3px;background:#fff;color:#29241b;font:700 10px/12px system-ui,sans-serif;vertical-align:top}
+.attendance-total-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,4.25rem),1fr))}.attendance-total-cards .tile{background:#3d4933;color:#fff;border-color:#3d4933}.attendance-total-cards .tile:last-child{background:var(--olive-dark);border-color:var(--olive-dark)}
+body{
+  background-color:var(--paper);
+  background-image:linear-gradient(#f2f2e9e6,#f2f2e9e6),url("./bundeswehr-tarn-polygon.jpg");
+  background-position:center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+}
+#grummel-dialog{width:min(760px,94vw);padding:0;border:0;border-radius:12px;overflow:hidden}
+#grummel-dialog::backdrop{background:#0009}
+#grummel-dialog img{display:block;width:100%;max-height:85vh;object-fit:contain;background:#fff0ce}
+#grummel-dialog form{position:absolute;top:6px;right:6px;padding:0;border:0;background:transparent}
+#grummel-dialog button{padding:4px 11px;font-size:1.25rem}
+.grummel-trigger{cursor:pointer}
+
+header{flex-wrap:wrap;padding-right:24px}
+.header-menus{display:grid;gap:6px;margin-left:auto}
+.header-primary,.header-secondary{display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.header-secondary .view-options summary{width:32px;height:30px;font-size:17px}
+.header-secondary #bw-sdk-debug{margin:0}
+.header-secondary #bw-sdk-debug summary{font-size:.76rem;padding:4px 7px}
+.header-primary #bw-feedback-open{margin:0}
+.header-secondary .options-popover{top:calc(100% + 6px)}
+.today-roster-toolbar{display:flex;align-items:end;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:12px 0}
+#attendance-today-filters{display:flex;gap:4px 14px;flex-wrap:wrap}
+#attendance-today-table tbody+tbody{border-top:1px solid var(--line)}
+#attendance-today-excel{display:inline-block;border:0;border-radius:8px;padding:8px 12px;background:var(--olive);color:white;text-decoration:none;font-weight:600;cursor:pointer}
+#attendance-today-excel:hover:not([aria-disabled="true"]){background:var(--olive-hover)}
+#attendance-today-excel[aria-disabled="true"]{opacity:.5;cursor:default}
+#attendance-excel-status:empty{display:none}
+#attendance-excel-copy-dialog{width:min(38rem,calc(100% - 24px))}
+#attendance-excel-copy-data{display:block;width:100%;margin-bottom:12px;white-space:pre;overflow:auto}
+
+#attendance-today-columns{display:flex;flex-wrap:wrap;gap:6px 12px}.attendance-roster-summary{margin-top:12px;grid-template-columns:repeat(var(--capacity-tiles,5),minmax(0,1fr));gap:5px}
+.attendance-roster-summary .tile{min-width:0;overflow-wrap:anywhere}
+.attendance-roster-summary .capacity-unit-total{background:var(--olive-dark);color:#fff}
+#attendance-today-table tbody:nth-of-type(even){background:#f6f7f1}
+.header-menus .view-options{position:relative;top:auto;right:auto;margin:0;z-index:auto}
+.header-menus details[open]{z-index:6}
+.header-menus .display-menu summary{width:auto;padding-inline:12px;font-size:14px}
+.header-menus .options-popover{width:min(280px,calc(100vw - 76px))}
+.layout{display:block}
+.top-nav{padding:6px 24px;border-top:1px solid #ffffff24}
+.top-nav ul{display:flex;flex-wrap:wrap;gap:4px}
+.top-nav a,.top-nav a:not([aria-current]){padding:7px 10px}
+@media(max-width:600px){#attendance .attendance-top{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:601px){#attendance .attendance-top:not(:has(> [hidden])){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+#glaeser-dialog{width:min(760px,94vw);padding:0;border:0;border-radius:12px;overflow:hidden}
+#glaeser-dialog::backdrop{background:#0009}
+#glaeser-dialog img{display:block;width:100%;max-height:85vh;object-fit:contain}
+#glaeser-dialog form{position:absolute;top:6px;right:6px;padding:0;border:0;background:transparent}
+.presence-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}#presence-self{background:#e0edf7;color:#254b64;border:1px solid #a8c3d7}#presence-self:not(:disabled):hover{background:#cfe4f3}.debug-off #presence-self-debug{display:none}#presence-self-debug{white-space:pre-wrap;overflow-wrap:anywhere;margin:6px 0}
+#bw-current-user{display:inline-block;flex:none;margin-inline-start:8px;padding:4px 8px;border:1px solid currentColor;border-radius:6px;font-size:.78rem;color:#dfead7}
+
+#capacity-unit-counts .capacity-unit-cards{grid-template-columns:repeat(var(--capacity-tiles),minmax(0,1fr));gap:clamp(2px,1vw,8px)}
+#capacity-unit-counts .tile{min-width:0;padding:clamp(2px,1vw,8px);font-size:clamp(.65rem,2.1vw,.85rem);white-space:nowrap;background:white;color:var(--ink);border-color:var(--line)}
+#capacity-unit-counts .tile strong{font-size:clamp(.85rem,3vw,1.3rem)}
+#capacity-unit-counts .capacity-unit-total,#capacity-unit-counts .capacity-unit-summary .tile{background:var(--olive-dark);color:#fff;border-color:var(--olive-dark)}
+#capacity-unit-counts button.capacity-unit-total{font-family:inherit;cursor:pointer}
+#capacity-unit-counts button.capacity-unit-total:hover{background:#39452e}
+#capacity-roster{width:min(50rem,94vw);max-height:90vh;border:1px solid var(--line);border-radius:8px;color:var(--ink)}
+.roster-actions{display:flex;justify-content:space-between;gap:.5rem;margin-bottom:1rem}
+.roster-actions form{padding:0;border:0;margin:0}
+#capacity-roster .roster-check{text-align:center}
+.roster-check span{width:4mm;height:4mm;border:1px solid currentColor;display:inline-block}
+#bw-current-user {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#bw-current-user[hidden] { display: none !important; }
+.header-date #bw-current-user { margin-inline-start: 0; flex: 0 1 auto; }
+</style>
+<link rel="stylesheet" href="bw-access-screen-v1.css">
+<style>html[data-bw-access-pending] body>*:not(#bw-access-notice){display:none!important}</style>
+<link rel="stylesheet" href="bw-date-anchor-paket62.css">
+<script src="bw-date-anchor-paket62.js"></script>
+<link rel="stylesheet" href="bw-kalenderwoche-v1.css">
+<script src="bw-kalenderwoche-v1.js"></script>
+  <script src="planungsdaten-diagnose-v13.js"></script><link rel="stylesheet" href="bw-kopfzeile-v72.css">
+<style>.initiative-heading-toggle{font:inherit;text-align:left}.initiative-heading-toggle[aria-expanded="true"]::before{content:"▾  "}.initiative-heading-toggle[aria-expanded="false"]::before{content:"▸  "}</style><style>.initiative-inline-legend { display:flex; flex-wrap:wrap; gap:.3rem .85rem; margin:.4rem 0; } .initiative-legend-swatch { display:inline-block; width:.7rem; height:.7rem; border-radius:.15rem; margin-inline:.25rem; }</style>
+</head>
+<body>
+<div id="bw-access-notice" bw-access-state="loading">
+  <div class="bw-access-card" role="status" aria-atomic="true">
+    <img src="wappen.png" width="343" height="420" alt="" fetchpriority="high">
+    <h2 id="bw-access-title">Zugriff wird geprüft …</h2>
+    <p id="bw-access-detail" hidden></p>
+  </div>
+</div>
+<script src="bw-access-screen-v1-basis-v7.js"></script>
+<div class="layout">
+
+<div>
+<link rel="stylesheet" href="sdk-debug.css">
+<header class="bw-unified-header">
+  <div class="bw-header-inner">
+    <div class="bw-header-identity">
+      <div class="bw-header-mark"><img src="wappen.png" alt="Wappen"></div>
+      <div>
+        <p class="bw-brand"><span class="bw-brand-name" tabindex="0" aria-describedby="bw-brand-tooltip">BASIS</span><span class="bw-brand-tooltip" id="bw-brand-tooltip" role="tooltip">BASIS – Buchungs-, Ausbildungs-, Stammdaten- und Informationssystem</span> – Personal- und Ausbildungsübersicht 2. Kompanie</p>
+        <div class="bw-header-title-line"><h1 id="page-title">Anwesenheitsübersicht</h1><small class="bw-header-version" title="Paketversion" hidden>V17</small></div>
+        <div class="bw-header-account"><small id="bw-current-user" hidden role="status"></small><span class="bw-header-account-placeholder">Konto: Wird ermittelt<br>Rollen: —</span></div>
+      </div>
+    </div>
+    <div class="bw-header-actions" role="group" aria-label="Seitenaktionen">
+      <button type="button" class="bw-header-action bw-start-button" data-home="#attendance-nav" data-bw-link="Startseite">Startseite</button><script src="bw-start-v53.js"></script>
+      <button class="bw-header-action" type="button" id="refresh" disabled>Aktualisieren</button>
+      <button class="bw-header-action" type="button" id="bw-feedback-open" data-page="Anwesenheitsübersicht">Feedback</button>
+    </div>
+    <div class="bw-header-extras"><p id="date"></p><div class="header-menus"><div class="header-primary"><details class="view-options display-menu" name="header-menu" hidden><summary>Ansicht</summary><div class="options-popover"><h2>Ansicht</h2><label><input type="checkbox" data-view-option="timeline-nav" checked> Zeitstrahl</label>
+<label><input type="checkbox" data-view-option="counts" checked> Anwesenheitszahlen</label>
+<label><input type="checkbox" data-view-option="attendance-total" checked> Gesamtleiste nach DG Grp</label>
+<label><input type="checkbox" data-view-option="daily-panel" checked> Heutiger Status pro Person</label>
+<label><input type="checkbox" data-view-option="away-panel" checked> Heute abwesend</label>
+<label><input type="checkbox" data-view-option="absence-panel" checked> Abwesenheiten pflegen</label>
+<label><input type="checkbox" data-view-option="cancel-panel" checked> Abwesenheiten stornieren</label>
+<label><input type="checkbox" data-view-option="presence" checked> Anwesenheit buchen</label>
+<label>Heutiger Status sortieren nach<select id="daily-sort"><option value="name">Name</option><option value="department">Fachbereich</option><option value="rank">DG Grp</option></select></label><fieldset class="initiative-settings"><legend>Vorhaben</legend><label><input type="checkbox" id="timeline-training-option" checked> Vorhaben bei Personen anzeigen</label></fieldset><fieldset class="group-settings"><legend>Teileinheiten</legend><div id="group-options"></div></fieldset></div></details></div><div class="header-secondary"><details class="view-options" name="header-menu"><summary title="Einstellungen" aria-label="Einstellungen">⚙</summary><div class="options-popover"><h2>Einstellungen</h2><label><input type="checkbox" id="debug-option"> Debugtexte anzeigen</label></div></details><details class="bw-sdk-debug" id="bw-sdk-debug" name="header-menu" hidden data-package="V103" data-sdk="1.0.2"><summary>SDK-Diagnose</summary><div class="bw-debug-box"><button type="button">Diagnose kopieren</button><output role="status"></output><pre></pre><pre id="sdk-user">Benutzerabfrage steht aus.</pre><pre id="sdk-diagnostics">Verbindung noch nicht geprüft.</pre></div></details></div></div></div>
+  </div>
+</header><link rel="stylesheet" href="bw-feedback-v19.css"><nav class="sidebar top-nav" aria-label="Seitennavigation"><ul>
+<li><a id="attendance-nav" href="#anwesenheitsuebersicht" aria-current="page">Anwesenheitsübersicht</a></li>
+<li><a id="timeline-nav" href="#zeitstahl">Zeitstrahl</a></li>
+<li><a id="capacity-overview-nav" href="#kapazitaetsuebersicht">Kapazitätsübersicht</a></li>
+<li><a id="capacity-nav" href="#kapazitaeten">Kapazitätsprüfung</a></li>
+<li><a id="attendance-today-nav" href="#anwesenheit-heute" hidden>Anwesenheit heute</a></li>
+</ul></nav>
+<main>
+<p id="status" role="status">Verbindung zu SeaTable wird hergestellt …</p>
+
+<section id="timeline" hidden>
+<div class="toolbar"><label>Ansicht <select id="timeline-mode"><option value="month">Monat</option><option value="week">Woche</option></select></label><button id="timeline-today">Heute</button><button id="prev-month">Voriger Monat</button><h2 id="month-title"></h2><button id="next-month">Nächster Monat</button></div>
+<p class="muted">Rote Linie: heute · Grau: Wochenende · Beige: Feiertag in Niedersachsen</p>
+<div class="toolbar timeline-filters">
+<label>Person suchen<input id="timeline-person" type="text" list="timeline-names" autocomplete="off"></label>
+<label>Buchungsart<select id="timeline-kind"><option value="">Alle Buchungsarten</option></select></label>
+</div>
+
+<div class="toolbar"><div id="initiative-options" class="timeline-legend" role="group" aria-label="Vorhaben-Zeitstrahlen"></div></div>
+<div class="toolbar"><div id="timeline-legend" class="timeline-legend"></div></div>
+<p id="annual-initiative-status" class="muted" role="status" hidden></p>
+<p id="training-status" class="muted" role="status" hidden>Die Tabelle „Buchungen“ konnte nicht geladen werden. Bitte den Tabellenzugriff prüfen.</p>
+<div id="timeline-grid"></div><dialog id="booking-details" aria-labelledby="booking-details-title"><h2 id="booking-details-title">Buchungsdetails</h2><div id="booking-detail-rows"></div><form method="dialog"><button>Schließen</button></form></dialog>
+</section>
+<section id="capacity" hidden><article class="availability"><h2>Verfügbarkeit suchen</h2>
+<form id="availability-form">
+<label>Zeitraum aus Vorhaben übernehmen<select id="capacity-initiative"><option value="">Zeitraum manuell auswählen</option><option value="" disabled>Noch keine Vorhaben verfügbar</option></select></label>
+<div class="dates"><label>Von<input id="availability-from" type="date" required></label>
+<label>Bis (optional)<input id="availability-to" data-bw-date-anchor="#availability-from" type="date"></label></div>
+<details class="capacity-options"><summary>Zusätzliche Optionen</summary><fieldset><legend>Personen für gemeinsame Zeiträume</legend>
+<div id="capacity-people" class="people"></div></fieldset>
+<div class="dates">
+<label>Mindestdauer (Tage)<input id="capacity-duration" type="number" min="1" step="1" value="1" required></label>
+<label>Mindestbesetzung<input id="capacity-minimum" type="number" min="1" step="1" placeholder="Alle ausgewählten Personen"></label>
+</div>
+<label><input id="capacity-workdays" type="checkbox"> Nur Arbeitstage (Mo–Fr ohne Feiertage in Niedersachsen)</label>
+<label><input id="capacity-hide-unavailable" type="checkbox"> Nicht verfügbare Personen ausblenden</label>
+</details>
+<div class="capacity-actions"><button type="submit">Verfügbarkeit prüfen</button><button type="reset" class="capacity-reset">Auswahl zurücksetzen</button></div>
+</form>
+
+<div id="availability-results" aria-live="polite"></div>
+</article></section>
+<section id="capacity-overview" hidden><h2>Kapazitätsübersicht für heute</h2><div id="capacity-unit-counts"></div><div id="counts"><div id="group-counts"></div><section id="attendance-total"><div id="attendance-total-content"></div></section><div id="supplementary-counts"></div></div>
+</section><div id="attendance">
+<div class="attendance-top">
+<form id="presence"><h2>Heutige Anwesenheit buchen</h2>
+<fieldset disabled><label>Personen</label><label>Name suchen<input type="text" class="person-search" autocomplete="off"></label><p class="person-suggestion muted" role="status" hidden></p><div class="pickers"></div></fieldset><div class="presence-actions"><button type="submit" id="presence-submit" disabled>Anwesenheit buchen</button><button type="button" id="presence-self" disabled>Mich buchen</button></div><pre id="presence-self-debug" class="muted" aria-live="polite">SDK 1.0.2 · Noch kein Selbstbuchungstest.</pre><output aria-live="polite"></output></form>
+</div>
+<section id="daily-panel" class="section"><h2>Heutiger Status pro Person</h2><div id="daily" class="daily"></div></section>
+<section id="away-panel" class="section"><h2>Heute abwesend</h2><div id="absences" class="split"></div></section>
+<hr id="booking-divider">
+<div class="absence-management">
+<div><article id="absence-panel" class="booking-panel"><details><summary>Abwesenheiten pflegen</summary><form id="absence">
+<fieldset disabled><label>Personen</label><label>Name suchen<input type="text" class="person-search" autocomplete="off"></label><p class="person-suggestion muted" role="status" hidden></p><div class="pickers"></div>
+<label>Vorhaben (optional)<select id="absence-initiative"></select></label>
+<div class="dates"><label>Beginn<input name="begin" type="date" required></label><label>Ende<input name="end" data-bw-date-anchor="[name=begin]" type="date" required data-bw-date-default></label></div>
+<label>Abwesenheitsart<select name="kind" required><option value="">Bitte wählen</option></select></label>
+<label>Grund<textarea name="reason" rows="2"></textarea></label>
+<button>Abwesenheit buchen</button></fieldset><output aria-live="polite"></output></form></details></article>
+<article id="cancel-panel" class="section">
+<details><summary>Geplante Abwesenheiten stornieren</summary>
+<label>Person<select id="cancel-person" disabled><option value="">Bitte wählen</option></select></label>
+<div id="cancel-list"></div><output id="cancel-message" aria-live="polite"></output>
+</details>
+</article></div>
+
+</div>
+</div>
+<section id="attendance-today" hidden>
+  <div class="today-roster-toolbar">
+    <label>Datum <input id="attendance-today-date" type="date"></label>
+    <button id="attendance-today-reset" type="button">Heute</button>
+    <fieldset><legend>Personengruppen</legend><div id="attendance-today-filters"></div></fieldset>
+    <details><summary>Spalten</summary><div id="attendance-today-columns"></div></details>
+    <a id="attendance-today-excel" aria-disabled="true" tabindex="-1">Excel herunterladen</a>
+    <button id="attendance-today-copy" type="button" disabled>Für Excel kopieren</button>
+    <button id="attendance-today-print" type="button" disabled>PDF drucken</button>
+  </div>
+  <p id="attendance-excel-status" role="status"></p>
+  <p id="attendance-today-count" role="status"></p>
+  <div class="tables"><table id="attendance-today-table" aria-label="Heute anwesende Personen">
+    <thead><tr><th scope="col">Personengruppe</th><th scope="col">Dienstgradgruppe</th><th scope="col">Dienstgrad</th><th scope="col">Name</th><th scope="col">Einheit</th></tr></thead>
+  </table></div>
+  <div id="attendance-today-summary" class="cards capacity-unit-cards attendance-roster-summary" aria-label="Anwesende nach Dienstgradgruppe"></div>
+</section>
+</main><style>#capacity-roster-paper{display:none}@media print{
+html[data-print-namensliste],html[data-print-namensliste] body{overflow:visible!important;height:auto!important;background:white!important}
+html[data-print-namensliste] body>*{display:none!important}
+html[data-print-namensliste] body>#capacity-roster-paper{display:block!important;position:static!important;color:black!important}
+#capacity-roster-paper{font:10pt/1.35 system-ui,sans-serif}
+#capacity-roster-paper h1{font-size:18pt}
+#capacity-roster-paper table{width:100%;border-collapse:collapse;table-layout:fixed}
+#capacity-roster-paper th{text-align:left;font-weight:700}
+#capacity-roster-paper .roster-check{text-align:center}
+#capacity-roster-paper .capacity-print-table :is(th,td):nth-child(3){width:38%}
+#capacity-roster-paper .capacity-print-table :is(th,td):last-child{width:11%}
+#capacity-roster-paper tbody+tbody{border-top:1.5pt solid #666}
+#capacity-roster-paper th,#capacity-roster-paper td{padding:2mm;background:white;color:black;border-bottom:1px solid #999}
+#capacity-roster-paper thead{display:table-header-group}
+#capacity-roster-paper tr{break-inside:avoid}
+#capacity-roster-paper table.attendance-print-table{border-collapse:separate;border-spacing:0}
+#capacity-roster-paper .attendance-print-table tbody{border:0}
+#capacity-roster-paper .attendance-print-table :is(th,td){overflow-wrap:anywhere}
+#capacity-roster-paper .attendance-print-table [data-roster-column="name"]{white-space:nowrap;overflow-wrap:normal}
+#capacity-roster-paper .attendance-print-table tbody td{border-bottom:.75pt solid #666}
+#capacity-roster-paper .attendance-print-table tbody:not(:last-of-type)>tr:last-child td{border-bottom:3pt double #444}
+
+#capacity-roster-paper .attendance-roster-summary{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2mm;break-inside:avoid}
+#capacity-roster-paper .attendance-roster-summary .tile{min-width:0;padding:2mm;border:1px solid #999;background:white;color:black}
+#capacity-roster-paper .attendance-roster-summary strong{display:block;font-size:13pt}
+  @page{size:A4 portrait;margin:13mm}
+}@media screen{#capacity-roster[open]{position:fixed;inset:0;margin:auto;z-index:1000}}</style><dialog id="attendance-excel-copy-dialog" aria-labelledby="attendance-excel-copy-title">
+<h2 id="attendance-excel-copy-title">Für Excel kopieren</h2>
+<p>Kopiere die markierten Daten und füge sie in Excel ein.</p>
+<textarea id="attendance-excel-copy-data" aria-label="Anwesenheitsliste zum Kopieren" rows="8" readonly></textarea>
+<div class="roster-actions"><button id="attendance-excel-copy-button" type="button">Kopieren</button><form method="dialog"><button>Schließen</button></form></div>
+<p id="attendance-excel-copy-status" role="status"></p>
+</dialog><dialog id="capacity-roster" aria-labelledby="capacity-roster-title">
+<div class="roster-actions"><button type="button" id="capacity-roster-print">Namensliste als PDF herunterladen</button><button type="button" id="capacity-roster-native-print">Namensliste drucken</button><form method="dialog"><button>Schließen</button></form></div>
+<h2 id="capacity-roster-title">Vollzähligkeitsliste</h2><p id="capacity-roster-subtitle"></p>
+<div class="tables"><table><thead><tr><th>DG-Gruppe</th><th>Dienstgrad</th><th>Name</th><th>Teileinheit</th><th>Einheit</th><th>Haken</th></tr></thead><tbody id="capacity-roster-body"></tbody></table></div>
+<p id="capacity-roster-empty" hidden>Keine anwesenden Personen.</p>
+</dialog>
+</div>
+</div>
+<section id="capacity-roster-paper" aria-hidden="true"></section>
+<datalist id="timeline-names"></datalist>
+<dialog id="grummel-dialog" aria-label="Grummel Grummel Grummel!"><img src="grummel.png" alt="Grummel Grummel Grummel! Brückmann sitzt skeptisch und grummelnd im Bundeswehr-Feldanzug auf seinem Bürostuhl."><form method="dialog"><button aria-label="Schließen">×</button></form></dialog>
+<script src="bw-roster-xlsx-v1.js"></script><script src="./seatable-sdk-1.0.2.js"></script><script src="anwesenheitsuebersicht-v100-access-config-paket62-gruppenfreigabe-basis-v7-release-v10.js"></script><script src="account-label-v34.js"></script><script src="bw-role-resolution-v74.js"></script><script src="anwesenheitsuebersicht-v100-access-ladekarte-paket62-v74-gruppenfreigabe-basis-v7.js"></script>
+<dialog id="glaeser-dialog" aria-label="Gaius Julius Gläser"><img src="glaeser.jpeg" alt="Gaius Julius Gläser als römischer Kaiser"><form method="dialog"><button aria-label="Schließen">×</button></form></dialog>
+
+<dialog id="bw-feedback-dialog" aria-labelledby="bw-feedback-heading">
+<div class="bw-feedback-head"><h2 id="bw-feedback-heading">Feedback geben</h2><button type="button" id="bw-feedback-close" aria-label="Schließen">×</button></div>
+<form id="bw-feedback-form">
+<label>Art <select name="type" required><option>Fehler</option><option>Verbesserung</option><option selected>Feedback</option></select></label>
+<label>Name <input name="name" autocomplete="name" required maxlength="120"></label>
+<details class="bw-feedback-settings">
+<summary>Erweiterte Einstellungen</summary>
+<div class="bw-feedback-context">
+<label>Ansicht<select name="feedbackView"><option value="">Keine Angabe</option><option>Anwesenheitsübersicht</option><option>Zeitstrahl</option><option>Kapazitätsübersicht</option><option>Kapazitätsprüfung</option><option>Anwesenheit heute</option></select></label>
+<label>Funktion<select name="feedbackFunction"><option value="">Keine Angabe</option><option>Anwesenheit buchen</option><option>Abwesenheit erfassen</option><option>Abwesenheit bearbeiten</option><option>Abwesenheit stornieren</option><option>Verfügbarkeit suchen</option><option>Vollzähligkeitsliste</option><option>Einstellungen</option></select></label>
+</div>
+</details>
+<label for="bw-feedback-message">Beschreibung</label>
+<div class="bw-feedback-format" aria-label="Textformatierung"><button type="button" data-format="**">Fett</button><button type="button" data-format="*">Kursiv</button><button type="button" data-format="liste">Liste</button></div>
+<textarea id="bw-feedback-message" name="message" rows="8" maxlength="16000" required></textarea>
+<label>Screenshot, optional <input name="screenshot" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<button type="submit">Feedback senden</button>
+<p id="bw-feedback-result" role="status"></p>
+</form>
+</dialog><script src="bw-feedback-v43.js"></script><script src="bw-links-v1.js"></script>
+</body>
+<script defer src="basis-release-header.js"></script>
+</html>

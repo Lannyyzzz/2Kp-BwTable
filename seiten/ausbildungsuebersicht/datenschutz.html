@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta name="author" content="Hauptbootsmann Henrik Bottner">
+<meta name="creator" content="Hauptbootsmann Henrik Bottner">
+
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Datenschutzhinweise · BwTable</title><link rel="stylesheet" href="basis-rollenvorschau.css"><link rel="stylesheet" href="basis-diagnose.css"><script src="basis-diagnose-privacy.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #252b22;
+      --olive: #282e24;
+      --line: #c8ccbc;
+      --gutter: clamp(16px, 4vw, 40px);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-padding-top: 1rem; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: linear-gradient(#f2f2e9cc, #f2f2e9e6), url("./bundeswehr-tarn-polygon.jpg") center / cover fixed no-repeat #f2f2e9;
+      font: 16px/1.6 Inter, system-ui, sans-serif;
+    }
+    header { background: var(--olive); color: #fff; padding: 18px var(--gutter); }
+    .brand { display: flex; align-items: center; gap: 14px; max-width: 62rem; margin: auto; }
+    .brand img { width: 40px; height: auto; }
+    .brand span { font-size: 1.1rem; font-weight: 650; }
+    main { max-width: calc(62rem + 2 * var(--gutter)); margin: auto; padding: 26px var(--gutter) 42px; }
+    article { padding: clamp(18px, 4vw, 38px); border: 1px solid var(--line); border-radius: 9px; background: #fcfcf7; }
+    h1 { margin: 0; font-size: clamp(1.7rem, 5vw, 2.45rem); line-height: 1.15; }
+    h2 { margin: 0 0 .45rem; line-height: 1.25; font-size: 1.25rem; }
+    p, ul { margin: .55rem 0; }
+    ul { padding-inline-start: 1.3rem; }
+    li + li { margin-top: .35rem; }
+    a { color: #364d2e; text-decoration-thickness: .09em; text-underline-offset: .15em; }
+    a:focus-visible { outline: 2px solid #536c3d; outline-offset: 3px; }
+    nav { padding: .65rem .9rem; margin: 1.1rem 0 0; border: 1px solid var(--line); border-radius: 7px; background: #e7ebdf; }
+    nav ul { display: flex; flex-wrap: wrap; column-gap: 1.25rem; row-gap: .35rem; list-style: none; padding: 0; margin: 0; }
+    nav li + li { margin-top: 0; }
+    section { padding-top: 1rem; margin-top: 1rem; border-top: 1px solid var(--line); }
+    address { font-style: normal; }
+    mark { background: #f7eaca; color: #583b03; overflow-wrap: anywhere; }
+    .draft { padding: .55rem .8rem; border-left: 3px solid #846520; background: #faf3e2; }
+    .skip { position: absolute; transform: translateY(-200%); background: white; color: var(--ink); padding: .5rem; }
+    .skip:focus { transform: none; }
+    @media print {
+      body { background: white; }
+      header { background: white; color: black; border-bottom: 1px solid #888; }
+      main, article { padding: 0; }
+      article { border: 0; }
+      nav, .skip { display: none; }
+      h2 { break-after: avoid; }
+    }
+  </style>
+  <link rel="stylesheet" href="bw-kopfzeile-v72.css">
+</head>
+<body id="seitenanfang">
+<a class="skip" href="#inhalt">Zum Inhalt</a>
+<header class="bw-unified-header">
+  <div class="bw-header-inner">
+    <div class="bw-header-identity">
+      <div class="bw-header-mark"><img src="wappen.png" alt=""></div>
+      <div>
+        <p class="bw-brand"><span class="bw-brand-name" tabindex="0" aria-describedby="bw-brand-tooltip">BASIS</span><span class="bw-brand-tooltip" id="bw-brand-tooltip" role="tooltip">BASIS – Buchungs-, Ausbildungs-, Stammdaten- und Informationssystem</span> – Personal- und Ausbildungsübersicht 2. Kompanie</p>
+        <div class="bw-header-title-line"><h1 id="titel">Datenschutzhinweise</h1><small class="bw-header-version" title="Paketversion" hidden>V3</small></div>
+        <div class="bw-header-account"><span class="bw-header-account-placeholder">Konto: Ohne Anmeldung<br>Rollen: —</span></div>
+      </div>
+    </div>
+    <div class="bw-header-actions" role="group" aria-label="Seitenaktionen">
+      <a class="bw-header-action" href="#seitenanfang" data-bw-link="Startseite">Startseite</a>
+      <button type="button" class="bw-header-action" id="privacy-refresh">Aktualisieren</button>
+      <a class="bw-header-action" href="#kontakt">Feedback</a>
+    </div>
+    
+  </div>
+</header>
+<main id="inhalt">
+  <article aria-labelledby="titel">
+    
+    <p>Diese Hinweise informieren über die Verarbeitung personenbezogener Daten in den BwTable-Anwendungen für Personal, Anwesenheit, Ausbildung und Organisation.</p>
+    <p class="draft"><strong>Entwurf.</strong> Die markierten Angaben werden vor Veröffentlichung von der zuständigen Stelle ergänzt und geprüft.</p>
+    <nav aria-label="Inhalt der Datenschutzhinweise">
+      <ul>
+        <li><a href="#kontakt">Verantwortliche Stelle</a></li>
+        <li><a href="#verarbeitung">Daten und Verwendung</a></li>
+        <li><a href="#technik">Technischer Betrieb</a></li>
+        <li><a href="#empfaenger">Empfänger und Löschung</a></li>
+        <li><a href="#rechte">Ihre Rechte</a></li>
+      </ul>
+    </nav>
+
+    <section id="kontakt">
+      <h2>Wer für die Verarbeitung verantwortlich ist</h2>
+      <address><strong><mark>[XXX Verantwortliche Behörde oder Dienststelle]</mark></strong><br>
+        <mark>[XXX Postanschrift]</mark><br>
+        <mark>[XXX Funktionspostfach und gegebenenfalls Telefonnummer]</mark>
+      </address>
+      <p>Die behördliche Datenschutzbeauftragte oder den behördlichen Datenschutzbeauftragten erreichen Sie unter <mark>[XXX zuständige Stelle, Postanschrift, E-Mail und gegebenenfalls Telefonnummer]</mark>.</p>
+    </section>
+
+    <section id="verarbeitung">
+      <h2>Welche Daten wir wofür verwenden</h2>
+      <ul>
+        <li><strong>Konto und Berechtigungen.</strong> Wir verwenden Namen, dienstliche Kontokennungen, organisatorische Zuordnungen und Rollen, um Zugänge und Befugnisse zuzuordnen. <mark>[XXX Rechtsgrundlage für Konto und Zugriffsverwaltung]</mark></li>
+        <li><strong>Anwesenheit und Planung.</strong> Wir verarbeiten je nach Funktion Anwesenheits- und Abwesenheitszeiträume sowie dienstliche Zuordnungen, um Personal und Vorhaben zu planen. <mark>[XXX zulässige Datenfelder und Rechtsgrundlage für Anwesenheit und Abwesenheit]</mark></li>
+        <li><strong>Ausbildung und Anfragen.</strong> Wir verwenden Namen oder verknüpfte Personaldatensätze, Ausbildungstermine, Teilnahmestatus sowie gegebenenfalls dienstliche Kontaktdaten. Dies dient der Anfragebearbeitung, Buchung und Dokumentation der Teilnahme. Externe Namen können von der Person eingetragen werden, die die Anfrage erfasst. <mark>[XXX Rechtsgrundlage für Anfragen, Buchungen und Ausbildungsnachweise]</mark></li>
+        <li><strong>KTF und Qualifikationen.</strong> Je nach Funktion dienen Stammdaten, Nachweise, Leistungsergebnisse, Ausstattungsangaben und Abzeichenstände der Pflege dienstlicher Übersichten. <mark>[XXX Rechtsgrundlage und zulässige Kategorien, bei besonderen Kategorien gegebenenfalls zusätzliche Rechtsgrundlage und Schutzvorkehrungen]</mark></li>
+        <li><strong>Organisation und Rückmeldungen.</strong> Namen, dienstliche Zuordnungen sowie Eingaben zu Raumbelegungen, Aufgaben, IT-Ausstattung oder Feedback werden verwendet, um die jeweilige Buchung, Aufgabe oder Rückmeldung zu bearbeiten. <mark>[XXX tatsächlichen Umfang und Rechtsgrundlagen je Funktion ergänzen]</mark></li>
+      </ul>
+      <p><strong>Herkunft.</strong> Daten stammen aus Ihren Eingaben, aus vorhandenen dienstlichen Datensätzen, etwa <em>2Kp Personal</em>, oder von Personen, die eine Buchung oder Anfrage erfassen. <mark>[XXX weitere tatsächliche Datenquellen und Kategorien ergänzen]</mark></p>
+      <p><strong>Erforderliche Angaben.</strong> <mark>[XXX je Vorgang angeben, welche Angaben verpflichtend oder freiwillig sind, woraus sich die Pflicht ergibt und was bei fehlenden Angaben passiert]</mark></p>
+    </section>
+
+    <section id="technik">
+      <h2>Browser und technischer Betrieb</h2>
+      <p>Einzelne Anwendungen speichern Einstellungen und teilweise Entwürfe im Browser, etwa Ansichtsoptionen und Entwürfe der Ausbildungsfeinplanung. <mark>[XXX Umfang, Zwecke, Zugriff, Speicherdauer und Rechtsgrundlage der Browser-Speicherung prüfen und ergänzen]</mark></p>
+      <p>Beim Betrieb der Plattform können technische Zugriffsdaten anfallen. <mark>[XXX Betreiber, tatsächlich verarbeitete Protokolldaten, Zwecke, Rechtsgrundlage, Speicherdauer und gegebenenfalls Cookies ergänzen]</mark></p>
+    </section>
+
+    <section id="empfaenger">
+      <h2>Wer Daten erhält und wann sie gelöscht werden</h2>
+      <p><strong>Empfänger.</strong> <mark>[XXX zugriffsberechtigte Dienststellen und Funktionsrollen, technische Betreiber, gegebenenfalls Auftragsverarbeiter und weitere Empfänger oder Empfängerkategorien]</mark></p>
+      <p><strong>Übermittlungen außerhalb der EU oder des EWR.</strong> <mark>[XXX anhand des tatsächlichen Betriebs angeben, ob solche Übermittlungen erfolgen. Falls einschlägig, Drittland, Grundlage, Garantien und Bezugsmöglichkeit nennen.]</mark></p>
+      <p><strong>Speicherdauer.</strong> <mark>[XXX Löschfristen oder Kriterien nach Datenart, insbesondere für offene und erledigte Anfragen, Ausbildungs- und KTF-Nachweise, Anwesenheit, Feedback und technische Daten]</mark></p>
+    </section>
+
+    <section id="rechte">
+      <h2>Ihre Rechte und Kontakt für Beschwerden</h2>
+      <p>Nach den jeweils geltenden Vorschriften können Sie insbesondere Auskunft, Berichtigung, Löschung oder Einschränkung der Verarbeitung verlangen. Je nach Rechtsgrundlage können weitere Rechte bestehen, etwa auf Widerspruch, Datenübertragbarkeit oder den Widerruf einer Einwilligung mit Wirkung für die Zukunft. Wenden Sie sich dafür an die <a href="#kontakt">verantwortliche Stelle</a>.</p>
+      <p><strong>Beschwerden.</strong> Sie können sich an die zuständige Datenschutzaufsicht wenden. <mark>[XXX Bezeichnung, Postanschrift und Kontakt der zuständigen Aufsichtsbehörde]</mark></p>
+      <p><strong>Automatisierte Entscheidungen.</strong> <mark>[XXX angeben, ob automatisierte Einzelentscheidungen einschließlich Profiling im einschlägigen Sinne stattfinden. Falls ja, relevante Logik und Auswirkungen erläutern.]</mark></p>
+    </section>
+    <section aria-label="Stand der Datenschutzhinweise"><p>Stand <mark>[XXX Datum der freigegebenen Fassung]</mark></p></section>
+  </article>
+</main>
+<script src="bw-datenschutz-kopfzeile-v2.js"></script>
+<script src="ausbildungsuebersicht-v129-seatable-sdk-1.0.2.js"></script>
+<script src="bw-links-v1.js"></script>
+<script src="bw-role-resolution-v74.js"></script><script src="basis-datenschutz-rollen.js"></script></body>
+<script defer src="basis-release-header.js"></script>
+</html>

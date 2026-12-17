@@ -1,0 +1,27 @@
+/* Keep the grouping headings in the dashboard and style only the individual cards. */
+#content .bw-listen-block,
+#content .bw-listen-station {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+}
+#content .bw-listen-dashboard-grid {
+  display: block;
+}
+#content .bw-listen-dashboard-grid .bw-listen-station {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+  margin-bottom: 12px;
+}
+#content .bw-listen-station > h4 { grid-column: 1 / -1; }
+#content .bw-listen-card {
+  height: 11.5rem;
+  overflow: auto;
+  scrollbar-gutter: stable;
+}
+@media (max-width: 760px) {
+  #content .bw-listen-dashboard-grid .bw-listen-station { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 475px) {
+  #content .bw-listen-dashboard-grid .bw-listen-station { grid-template-columns: minmax(0,1fr); }
+}

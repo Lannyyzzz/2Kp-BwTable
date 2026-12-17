@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="de" data-bw-access-pending>
+<head>
+<meta name="author" content="Hauptbootsmann Henrik Bottner">
+<meta name="creator" content="Hauptbootsmann Henrik Bottner">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abfrage- und Statistik-Assistent</title><link rel="stylesheet" href="basis-rollenvorschau.css"><link rel="stylesheet" href="basis-diagnose.css"><script src="basis-diagnose-0.js"></script>
+<link rel="stylesheet" href="statistik.css"><script src="statistik.js"></script>
+<link rel="stylesheet" href="bw-access-screen-v1.css">
+<link rel="stylesheet" href="bw-feedback-v19.css">
+<link rel="stylesheet" href="bw-kopfzeile-v72.css">
+<link rel="stylesheet" href="personal-v12-vorlagendialog-variablen-verknuepfung-release-v5.css">
+</head>
+<body>
+<div id="bw-access-notice" bw-access-state="loading">
+  <div class="bw-access-card" role="status" aria-atomic="true">
+    <img src="wappen.png" width="343" height="420" alt="" fetchpriority="high">
+    <h2 id="bw-access-title">Zugriff wird geprüft …</h2>
+    <p id="bw-access-detail" hidden></p>
+  </div>
+</div>
+<script src="bw-access-screen-v1.js"></script>
+
+<header class="bw-unified-header">
+  <div class="bw-header-inner">
+    <div class="bw-header-identity">
+      <div class="bw-header-mark"><img src="wappen.png" alt=""></div>
+      <div>
+        <p class="bw-brand"><span class="bw-brand-name" tabindex="0" aria-describedby="bw-brand-tooltip">BASIS</span><span class="bw-brand-tooltip" id="bw-brand-tooltip" role="tooltip">BASIS – Buchungs-, Ausbildungs-, Stammdaten- und Informationssystem</span> – Personal- und Ausbildungsübersicht 2. Kompanie</p>
+        <div class="bw-header-title-line"><h1 id="page-title">Abfrage- und Statistik-Assistent</h1><small class="bw-header-version" title="Paketversion" hidden>V12</small></div>
+        <div class="bw-header-account"><small id="bw-current-user" hidden role="status"></small><span class="bw-header-account-placeholder">Konto: Wird ermittelt<br>Rollen: —</span></div>
+      </div>
+    </div>
+    <div class="bw-header-actions" role="group" aria-label="Seitenaktionen">
+      <button type="button" class="bw-header-action bw-start-button" data-home="#personal-query-tab" data-bw-link="Startseite">Startseite</button><script src="bw-start-v53.js"></script>
+      <button class="bw-header-action" id="personal-refresh" type="button">Aktualisieren</button>
+      <button class="bw-header-action" id="bw-feedback-open" type="button" data-page="Abfrage-Assistent">Feedback</button>
+    </div>
+    
+  </div>
+</header>
+<nav id="personal-nav" class="personal-nav" aria-label="Abfrage-Assistent"><button type="button" id="personal-query-tab" aria-current="page">Abfragen</button><div id="personal-table-tabs"></div></nav>
+<main id="abfragen">
+  <section id="personal-favorites" class="panel" aria-labelledby="favorites-heading" hidden>
+    <h2 id="favorites-heading">Favoriten</h2>
+    <div id="favorites-list" class="toolbar"></div>
+  </section>
+  <p id="favorites-message" class="hint" role="status" hidden></p>
+  <section id="personal-builder" class="panel" aria-labelledby="builder-heading">
+    <div class="section-head"><h2 id="builder-heading">Abfrage erstellen</h2>
+      <label>Datenquelle <select id="source"><option value="">Keine Datenquelle freigegeben</option></select></label>
+    </div>
+    <div id="templates" class="toolbar" hidden>
+      <label>Vorlage <select id="template-select"><option value="">Vorlage auswählen</option></select></label>
+      <button type="button" id="template-load">Laden</button>
+      <button type="button" id="template-favorite" aria-label="Vorlage als Favorit markieren" hidden>☆</button>
+      <button type="button" id="template-save" hidden>Als Vorlage speichern</button>
+      <button type="button" id="template-update" hidden>Vorlage aktualisieren</button>
+      <span id="template-message" role="status"></span>
+    </div>
+    <details id="workspace" open>
+    <summary>Abfrage <span id="query-overview"></span></summary>
+    <div id="palette" class="toolbar" aria-label="Bausteine">
+      <button type="button" draggable="true" data-block="condition">Bedingung</button>
+      <button type="button" draggable="true" data-block="AND">∧ UND</button>
+      <button type="button" draggable="true" data-block="OR">∨ ODER</button>
+      <button type="button" draggable="true" data-block="NOT">! NICHT</button>
+      <button type="button" draggable="true" data-block="XOR">⊕ XOR</button>
+      <button type="button" id="reset">Abfrage leeren</button>
+      <button type="button" id="flow-undo" disabled>Rückgängig</button>
+      <button type="button" id="flow-redo" disabled>Wiederholen</button>
+    </div>
+    <p class="hint">Bausteine hineinziehen oder anklicken. Zum Verbinden den Ausgang und dann den Eingang anklicken. Ein Klick auf einen Gattereingang ohne ausgewählten Ausgang schaltet NICHT (×).</p>
+    <div id="board-scroll" aria-label="Arbeitsfläche" tabindex="0">
+      <div id="board">
+        <svg id="wires" aria-hidden="true"><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="currentColor"/></marker></defs><g></g><path id="wire-preview"/></svg>
+        <div id="nodes"></div>
+      </div>
+    </div>
+    <p id="wiring-status" class="hint" role="status"></p>
+    <div class="sql-view">
+      <label for="sql">SQL-Vorschau</label>
+      <textarea id="sql" readonly rows="3" spellcheck="false"></textarea>
+    </div>
+    <section id="quick-preview" aria-labelledby="preview-heading" hidden>
+      <h3 id="preview-heading">Schnellvorschau</h3>
+      <p class="hint" id="preview-status" role="status"></p>
+      <div class="result-scroll" tabindex="0" aria-label="Beispielzeilen"><table id="preview-table"></table></div>
+    </section>
+    <div class="query-actions">
+      <button type="button" id="run" class="primary">Abfrage ausführen</button>
+    </div>
+    </details>
+  </section>
+  <p id="message" role="status"></p>
+  <section class="panel" aria-labelledby="result-heading">
+    <div class="section-head"><h2 id="result-heading">Ergebnis</h2><button type="button" class="favorite-star" id="result-favorite" hidden></button><span id="result-favorite-status" role="status"></span><p id="result-count"></p><button type="button" id="template-edit-tab" hidden>Vorlage bearbeiten</button></div>
+    <p id="result-data-status" class="hint" role="status" hidden>Datenstand <time id="result-data-time"></time><span id="result-data-refresh" hidden> · wird aktualisiert</span></p>
+    <label id="personal-result-search-label" hidden>In Tabelle suchen <input id="personal-result-search" type="search" autocomplete="off"></label>
+    <details id="result-filters" hidden>
+      <summary>Spaltenfilter <span id="result-filter-count"></span></summary>
+      <div id="result-filter-rows"></div>
+      <div class="toolbar"><button id="result-filter-add" type="button">Filter hinzufügen</button><button id="result-filter-reset" type="button">Filter zurücksetzen</button></div>
+    </details>
+    <div class="toolbar" id="ordering" hidden>
+      <label>Sortieren nach <select id="sort-column"></select></label>
+      <label>Richtung <select id="sort-direction"><option value="asc">Aufsteigend</option><option value="desc">Absteigend</option></select></label>
+      <label>Gruppieren nach <select id="group-column"></select></label>
+      <button type="button" id="reset-personal-view" hidden>Ansicht zurücksetzen</button>
+    </div>
+    <div class="toolbar" id="exports">
+      <button type="button" data-export="copy" disabled>In Excel kopieren</button>
+      <button type="button" data-export="excel" disabled>Für Excel herunterladen</button>
+      <button type="button" data-export="print" disabled>PDF drucken / speichern</button>
+    </div>
+    <div class="toolbar" id="edit-actions" hidden>
+      <button type="button" id="edit">Bearbeitungsmodus öffnen</button>
+      <button type="button" id="save-edits" class="primary" hidden>Änderungen speichern</button>
+      <button type="button" id="cancel-edits" hidden>Bearbeitung beenden</button>
+      <label id="changed-only-control" hidden><input type="checkbox" id="changed-only"> Nur geänderte Zeilen</label>
+      <span id="edit-change-count" role="status" hidden></span>
+    </div>
+    <p id="export-message" role="status"></p>
+    <div class="result-scroll" tabindex="0" aria-label="Abfrageergebnis"><table id="result-table" hidden></table></div>
+  </section>
+</main>
+<dialog id="edit-conflict-dialog" aria-labelledby="edit-conflict-heading">
+  <form method="dialog">
+    <h2 id="edit-conflict-heading">Daten wurden inzwischen geändert</h2>
+    <p id="edit-conflict-summary"></p>
+    <div class="result-scroll" tabindex="0" aria-label="Betroffene Felder">
+      <table>
+        <thead><tr><th scope="col">Datensatz</th><th scope="col">Feld</th><th scope="col">Beim Laden</th><th scope="col">Aktuell in BwTable</th><th scope="col">Deine Eingabe</th><th scope="col">Beim Speichern</th></tr></thead>
+        <tbody id="edit-conflict-rows"></tbody>
+      </table>
+    </div>
+    <div class="toolbar">
+      <button value="cancel" autofocus>Zurück zum Entwurf</button>
+      <button id="edit-conflict-keep" value="keep" class="primary">BwTable-Werte behalten</button>
+      <button id="edit-conflict-overwrite" value="overwrite">Konflikte überschreiben</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="template-dialog" aria-labelledby="template-heading">
+  <form id="template-form">
+    <h2 id="template-heading">Als Vorlage speichern</h2>
+    <label>Name <input id="template-name" type="text" required maxlength="120"></label>
+    <label class="personal-template-check"><input id="template-table" type="checkbox"> Als Tabellenreiter anzeigen</label>
+    <label id="template-title-label">Tabellenname <input id="template-title" type="text" maxlength="120"></label>
+    <label class="personal-template-check"><input id="st-pin" type="checkbox"> Zusätzlich direkt im Dashboard anheften</label><label>Reihenfolge <input id="st-order" type="number" min="0" max="9999" value="10"></label><fieldset id="template-groups">
+      <legend>Zugriff für Rollen</legend>
+      <div class="personal-template-role-groups">
+        <section aria-labelledby="template-dashboard-heading">
+          <h3 id="template-dashboard-heading">Dashboard</h3>
+          <div id="template-dashboard-roles" class="personal-template-role-list"></div>
+        </section>
+        <section aria-labelledby="template-assistant-heading">
+          <h3 id="template-assistant-heading">Anfragenassistent</h3>
+          <div id="template-assistant-roles" class="personal-template-role-list"></div>
+        </section>
+      </div>
+    </fieldset>
+      <fieldset id="template-pages-box" hidden><legend>Seiten im Arbeitsbereich</legend><div id="template-pages"></div></fieldset>
+    <div class="toolbar"><button class="primary">Speichern</button><button type="button" id="template-cancel">Abbrechen</button></div>
+    <p id="template-error" role="status"></p>
+  </form>
+</dialog>
+<dialog id="template-file-dialog" aria-labelledby="template-file-heading">
+  <h2 id="template-file-heading">Vorlagendatei öffnen</h2>
+  <p id="template-file-reason" role="status"></p>
+  <p><a id="template-file-link" target="_blank" rel="noopener noreferrer" hidden>Anhang in BwTable öffnen</a></p>
+  <p>Wähle die JSON-Datei der Vorlage aus der Spalte <strong>Datei</strong> in <strong>Personal_Vorlagen</strong>.</p>
+  <label>JSON-Datei <input id="template-file-input" type="file" accept=".json,application/json"></label>
+  <p id="template-file-status" role="status"></p>
+  <div class="toolbar"><button type="button" class="primary" id="template-file-apply" disabled>Laden</button><button type="button" id="template-file-cancel">Abbrechen</button></div>
+</dialog>
+<dialog id="values-dialog" aria-labelledby="values-heading">
+  <h2 id="values-heading">Vergleichswerte wählen</h2>
+  <label>Werte suchen <input id="values-search" type="search"></label>
+  <div id="values-options"></div>
+  <div id="values-entry"></div>
+  <div class="toolbar"><button type="button" class="primary" id="values-apply">Übernehmen</button><button type="button" id="values-cancel">Abbrechen</button></div>
+</dialog>
+<dialog id="columns-dialog" aria-labelledby="columns-heading" aria-describedby="columns-order-hint">
+  <form method="dialog">
+    <h2 id="columns-heading">Ausgabespalten</h2>
+    <p class="hint" id="columns-order-hint">Die Zahlen zeigen die Position in der Tabelle. Ziehe die ausgewählten Spalten oder nutze die Pfeile, um die Reihenfolge zu ändern.</p>
+    <div class="column-picker">
+      <section aria-label="Spalten nach Tabelle">
+        <h3>Verfügbare Spalten</h3>
+        <div id="joined-column-tabs" class="toolbar" aria-label="Quelltabellen" hidden></div>
+        <label>Spalten suchen <input id="column-search" type="search"></label>
+        <div class="toolbar"><button type="button" id="select-columns">Alle dieser Tabelle wählen</button><button type="button" id="clear-columns">Auswahl leeren</button></div>
+        <div id="column-list"></div>
+      </section>
+      <section aria-labelledby="column-order-heading">
+        <h3 id="column-order-heading">Reihenfolge der Ausgabe</h3>
+        <p id="column-order-empty" class="hint">Wähle mindestens eine Spalte aus.</p>
+        <ol id="column-order"></ol>
+      </section>
+    </div>
+    <button class="primary" value="done">Fertig</button>
+  </form>
+</dialog>
+<dialog id="bw-feedback-dialog"   aria-labelledby="bw-feedback-heading">
+<div class="bw-feedback-head"><h2 id="bw-feedback-heading">Feedback geben</h2><button type="button" id="bw-feedback-close" aria-label="Schließen">×</button></div>
+<form id="bw-feedback-form">
+<label>Art <select name="type" required><option>Fehler</option><option>Verbesserung</option><option selected>Feedback</option></select></label>
+<label>Name <input name="name" autocomplete="name" required maxlength="120"></label>
+<details class="bw-feedback-settings">
+<summary>Erweiterte Einstellungen</summary>
+<div class="bw-feedback-context">
+<label>Ansicht<select name="feedbackView"><option value="">Keine Angabe</option><option>Abfragen</option><option>Tabellen aus Vorlagen</option></select></label>
+<label>Funktion<select name="feedbackFunction"><option value="">Keine Angabe</option><option>Abfrage erstellen</option><option>Abfrage ausführen</option><option>Ergebnisse exportieren</option></select></label>
+</div>
+</details>
+<label for="bw-feedback-message">Beschreibung</label>
+<div class="bw-feedback-format" aria-label="Textformatierung"><button type="button" data-format="**">Fett</button><button type="button" data-format="*">Kursiv</button><button type="button" data-format="liste">Liste</button></div>
+<textarea id="bw-feedback-message" name="message" rows="8" maxlength="16000" required></textarea>
+<label>Screenshot, optional <input name="screenshot" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<button type="submit">Feedback senden</button>
+<p id="bw-feedback-result" role="status"></p>
+</form>
+</dialog>
+<script src="seatable-sdk-1.0.2.js"></script>
+<script src="personal-access-config-v14-formelspalten-variablen-verknuepfung-jahresplanung-release-v6.js"></script>
+<script src="account-label-v34.js"></script>
+<script src="bw-role-resolution-v74.js"></script>
+<script src="bw-page-title-v1.js"></script>
+<script src="abfrage-assistent-access-v14-rollenauswahl-arbeitsrechte-variablen.js"></script>
+<script src="bw-feedback-v43.js"></script>
+<script src="bw-links-v1.js"></script>
+</body>
+<script defer src="basis-release-header.js"></script>
+</html>
