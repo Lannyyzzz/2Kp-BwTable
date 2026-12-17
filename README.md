@@ -16,7 +16,13 @@ tools/pack.sh
 
 Änderungen direkt in den Ordnerdateien vornehmen – nicht in ZIPs.
 
-## Paketieren
+## Prüfen und Paketieren
+
+`tools/check.sh` prüft vor dem Packen: `index.html` vorhanden, lokal referenzierte
+Assets und dynamisch geladene Skripte (`"scripts": [...]` in den JS-Dateien)
+aufgelöst, und der ZIP-Rundtrip enthält genau die Dateien des Ordners.
+Derselbe Check läuft als GitHub-Workflow (`.github/workflows/pakete-pruefen.yml`)
+bei jedem Pull Request und Push auf `main`.
 
 `tools/pack.sh` baut aus jedem Seitenordner das Einzel-ZIP für den
 BwTable-Seiteneditor (Ausgabe in `dist/`, Namen wie bisher):
