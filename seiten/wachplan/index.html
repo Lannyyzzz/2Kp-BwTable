@@ -1,0 +1,66 @@
+<!doctype html><html lang="de" data-bw-access-pending><head>
+<meta name="author" content="Hauptbootsmann Henrik Bottner">
+<meta name="creator" content="Hauptbootsmann Henrik Bottner">
+<meta charset="utf-8">
+<script src="bw-native-date-picker.js" defer></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wachplan</title><link rel="stylesheet" href="basis-rollenvorschau.css"><link rel="stylesheet" href="basis-diagnose.css"><script src="basis-diagnose-16.js"></script><link rel="stylesheet" href="wachplan-v5.css"><link rel="stylesheet" href="sdk-debug.css"><link rel="stylesheet" href="bw-feedback-v19.css"><link rel="stylesheet" href="bw-access-screen-v1.css">
+  <link rel="stylesheet" href="bw-kopfzeile-v72.css">
+</head><body>
+<div id="bw-access-notice" bw-access-state="loading">
+  <div class="bw-access-card" role="status" aria-atomic="true">
+    <img src="wappen.png" width="343" height="420" alt="" fetchpriority="high">
+    <h2 id="bw-access-title">Zugriff wird geprüft …</h2>
+    <p id="bw-access-detail" hidden></p>
+  </div>
+</div>
+<script src="bw-access-screen-v1.js"></script>
+
+<header class="bw-unified-header">
+  <div class="bw-header-inner">
+    <div class="bw-header-identity">
+      <div class="bw-header-mark"><img src="wappen.png" alt=""></div>
+      <div>
+        <p class="bw-brand"><span class="bw-brand-name" tabindex="0" aria-describedby="bw-brand-tooltip">BASIS</span><span class="bw-brand-tooltip" id="bw-brand-tooltip" role="tooltip">BASIS – Buchungs-, Ausbildungs-, Stammdaten- und Informationssystem</span> – Personal- und Ausbildungsübersicht 2. Kompanie</p>
+        <div class="bw-header-title-line"><h1>Wachplan</h1><small class="bw-header-version" title="Paketversion" hidden>V5</small></div>
+        <div class="bw-header-account"><small id="bw-current-user" hidden role="status"></small><span class="bw-header-account-placeholder">Konto: Wird ermittelt<br>Rollen: —</span></div>
+      </div>
+    </div>
+    <div class="bw-header-actions" role="group" aria-label="Seitenaktionen">
+      <button type="button" class="bw-header-action bw-start-button" data-home="nav button" data-bw-link="Startseite">Startseite</button><script src="bw-start-v53.js"></script>
+      <button class="bw-header-action" id="wach-refresh" type="button">Aktualisieren</button>
+      <button class="bw-header-action" id="bw-feedback-open" type="button" data-page="Wachplan">Feedback</button>
+    </div>
+    <div class="bw-header-extras"><details id="bw-sdk-debug" class="bw-sdk-debug" hidden data-package="Wachplan V8" data-sdk="1.0.2"><summary>SDK-Diagnose</summary><div class="bw-debug-box"><button type="button">Diagnose kopieren</button><output role="status"></output><pre></pre></div></details></div>
+  </div>
+</header><style>#bw-current-user {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#bw-current-user[hidden] { display: none !important; }
+</style><nav id="wach-nav" aria-label="Seitennavigation"></nav>
+<main><p id="wach-status" role="status"></p><section id="wach-content"></section></main>
+<dialog id="wach-dialog" aria-labelledby="wach-dialog-title">
+<h2 id="wach-dialog-title"></h2><div id="wach-dialog-content"></div>
+<p id="wach-dialog-status" role="status"></p><footer id="wach-dialog-actions" class="wach-actions"></footer>
+</dialog><dialog id="bw-feedback-dialog"   aria-labelledby="bw-feedback-heading">
+<div class="bw-feedback-head"><h2 id="bw-feedback-heading">Feedback geben</h2><button type="button" id="bw-feedback-close" aria-label="Schließen">×</button></div>
+<form id="bw-feedback-form">
+<label>Art <select name="type" required><option>Fehler</option><option>Verbesserung</option><option selected>Feedback</option></select></label>
+<label>Name <input name="name" autocomplete="name" required maxlength="120"></label>
+<details class="bw-feedback-settings">
+<summary>Erweiterte Einstellungen</summary>
+<div class="bw-feedback-context">
+<label>Ansicht<select name="feedbackView"><option>Startseite</option><option>Bedarf planen</option><option>Anträge</option><option>Export</option></select></label>
+<label>Funktion<select name="feedbackFunction"><option>Keine Angabe</option><option>Dienstbedarf anlegen</option><option>Dienstbedarf entfernen</option><option>Person zuweisen oder ändern</option><option>Antrag bearbeiten</option></select></label>
+</div>
+</details>
+<label for="bw-feedback-message">Beschreibung</label>
+<div class="bw-feedback-format" aria-label="Textformatierung"><button type="button" data-format="**">Fett</button><button type="button" data-format="*">Kursiv</button><button type="button" data-format="liste">Liste</button></div>
+<textarea id="bw-feedback-message" name="message" rows="8" maxlength="16000" required></textarea>
+<label>Screenshot, optional <input name="screenshot" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<button type="submit">Feedback senden</button>
+<p id="bw-feedback-result" role="status"></p>
+</form>
+</dialog><script src="seatable-sdk-1.0.2.js"></script><script src="wachplan-v5-config.js"></script><script src="account-label-v34.js"></script><script src="bw-role-resolution-v74.js"></script><script src="wachplan-v5-access-v74.js"></script><script src="bw-feedback-v43.js"></script><script src="bw-links-v1.js"></script>
+</body><script defer src="basis-release-header.js"></script>
+</html>

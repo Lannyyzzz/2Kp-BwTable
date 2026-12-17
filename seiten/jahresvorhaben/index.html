@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="de" data-bw-access-pending>
+<head>
+<meta name="author" content="Hauptbootsmann Henrik Bottner">
+<meta name="creator" content="Hauptbootsmann Henrik Bottner">
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jahresvorhaben</title><link rel="stylesheet" href="basis-rollenvorschau.css"><link rel="stylesheet" href="basis-diagnose.css"><script src="basis-diagnose-7.js"></script>
+<link rel="stylesheet" href="bw-access-screen-v1.css">
+<link rel="stylesheet" href="bw-feedback-v19.css">
+<link rel="stylesheet" href="bw-kopfzeile-v72.css">
+<link rel="stylesheet" href="jahresvorhaben-v19-release-v24.css">
+<style>@scope (#planBox) {:root{color-scheme:light;--green:#424d35;--border:#ccd0c4;--ink:#202619}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:15px system-ui,sans-serif;background:#e6e9df url(bundeswehr-tarn-polygon.jpg) center/cover fixed}
+main{width:min(1200px,96%);margin:1rem auto 3rem;background:#f7f8f3;padding:clamp(.65rem,2vw,1.35rem);border-radius:12px}
+h2,h3,h4{margin:.3rem 0 .75rem}
+nav,.actions,.chips,.fields{display:flex;flex-wrap:wrap;gap:.55rem;align-items:end}
+button,input,select{font:inherit}
+button{border:1px solid var(--border);background:white;color:var(--ink);padding:.5rem .85rem;border-radius:6px;cursor:pointer}
+button:hover,button[aria-current="page"]{background:#e4e9dc}
+button.primary{background:var(--green);color:white}
+button:disabled,fieldset:disabled{opacity:.65;cursor:default}
+input:not([type=checkbox]),select{display:block;width:100%;margin-top:.25rem;padding:.45rem;border:1px solid #aeb4a3;border-radius:5px;background:white;color:inherit}
+label{display:block}
+.fields>label{flex:1 1 11rem}
+.cards,.groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:.75rem;margin:.75rem 0}
+.card,fieldset,.group{background:white;border:1px solid var(--border);border-radius:8px;padding:.85rem;min-width:0}
+.card{text-align:left;border-top:5px solid var(--border)}
+.card[data-state=ready]{border-top-color:#518043}
+.card[data-state=progress]{border-top-color:#b28220}
+.card[data-state=empty]{border-top-color:#b34743}
+.card[aria-pressed=true]{outline:2px solid var(--green)}
+.card span,.card strong,.card small{display:block;margin:.2rem 0}
+fieldset{margin:.95rem 0}
+.group{background:#f5f6ef;margin:.45rem 0}
+.chips>span{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--border);border-radius:6px;padding:.2rem .4rem}
+.chips button{padding:.1rem .35rem}
+.matches{display:grid;gap:.2rem;margin:.3rem 0}
+.matches button{text-align:left}
+.check{display:flex;align-items:center;gap:.5rem;margin:.55rem 0}
+#message:empty,[hidden]{display:none!important}
+#message{padding:.55rem .7rem;background:#edf0e7;border-radius:6px}
+.editor-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(15rem,25%);grid-template-areas:"people checklist";gap:1rem;align-items:start}
+.editor-people{grid-area:people;min-width:0}
+.editor-checklist{grid-area:checklist;min-width:0;margin:.95rem 0}
+.editor-checklist summary{cursor:pointer;font-weight:650}
+@media(max-width:700px){.editor-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"checklist" "people";gap:0}.editor-checklist{margin-bottom:0}}
+.editor-people .group .group{background:white}
+.editor-checklist label{align-items:flex-start}
+.editor-checklist input{flex:0 0 auto;margin-top:.18rem}
+nav button[aria-current="page"]{background:var(--green);color:white;border-color:var(--green)}
+header [hidden]{display:none!important}
+:focus-visible{outline:2px solid #536341;outline-offset:2px}
+.personal-nav { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; gap: .3rem; background: #282e24; padding: 7px clamp(12px,3vw,36px); border-top: 1px solid #ffffff22; }
+.personal-nav button { color: white; background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 7px 12px; font-weight: 650; cursor: pointer; }
+.personal-nav button[aria-current="page"] { background: #697953; }
+.personal-nav button:hover { border-color: #87937c; }
+[data-bw-access-pending] .personal-nav { visibility: hidden; }
+body{background:linear-gradient(#f2f2e9e6,#f2f2e9e6),url(bundeswehr-tarn-polygon.jpg) center/cover fixed;font:15px system-ui,sans-serif}
+main{width:min(1540px,97%);padding:0;background:transparent}
+#content>.actions,#content>.primary,.cards,section.card{margin:1rem 0}
+#content>.actions{background:white;padding:1rem;border-radius:.55rem;border:1px solid var(--border)}
+.actions>label{flex:1;min-width:min(100%,17rem);max-width:48rem}
+.divider{font-size:1.12rem;border-top:1px solid #aeb8a4;padding-top:1rem;margin-top:1.25rem}
+section.card{padding:1.2rem}
+.fields,.actions{gap:.9rem;margin:.9rem 0}
+.fields>label,select,input{min-width:0}
+section.card>h3:not(:first-child){border-top:1px solid var(--border);padding-top:1.2rem;margin-top:1.4rem}
+section.card>.actions{border-top:1px solid var(--border);padding-top:1.2rem;margin:1.25rem 0 0}
+section.card>button,.group>button{margin:.65rem .6rem .4rem 0}
+.roster-card{display:grid;grid-template-columns:minmax(7rem,11rem) minmax(0,1fr);background:#f5f7f2;border:1px solid #c9cfc2;border-radius:.55rem;margin:.8rem 0;overflow:hidden}
+.roster-card h4{margin:0;padding:.75rem;background:#e7ede2;border-left:5px solid #62774f;overflow-wrap:anywhere}
+.roster-slots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr));align-items:start}
+.roster-slot{min-width:0;padding:.55rem;border-left:1px solid #dfe3da}
+.function-name{margin:0 0 .4rem;font-weight:550}
+.roster-entry{background:white;border:1px dashed #a79e86;border-radius:.3rem;padding:.45rem}
+.roster-entry .group{background:white;border:none;margin:0;padding:0}
+.free,.filled{display:inline-block;background:#f6ead3;color:#704509;border-radius:1rem;padding:.1rem .5rem;font-size:.78rem}
+.filled{background:#e2edda;color:#354b22}
+.chips{display:grid;gap:.45rem;margin:.4rem 0}
+.chips:empty,.matches:empty{display:none}
+.chips>span{display:flex;justify-content:space-between;flex-wrap:wrap;background:white;padding:.4rem .6rem}
+.hint{display:block;color:#546344;margin-top:.35rem}
+.matches button:first-child{background:#e7ede2}
+.cards small{color:#536045}
+.cards button{overflow-wrap:anywhere}
+summary{cursor:pointer}
+@media(max-width:740px){.roster-card,.editor-layout{grid-template-columns:minmax(0,1fr)}.editor-layout{grid-template-areas:"people" "checklist"}section.card{padding:.75rem}.fields>label{flex-basis:100%}.personal-nav{padding:.35rem}.personal-nav button{font-size:14px}.actions>label{width:100%}}
+main{width:min(1800px,98%)}
+.roster-slots{grid-template-columns:repeat(var(--places,1),minmax(0,1fr))}
+.roster-slot,.function-name,.chips>span{overflow-wrap:anywhere}
+.editor-layout{grid-template-columns:minmax(0,1fr) minmax(14rem,21%)}
+@media(max-width:1250px){.editor-layout{grid-template-columns:minmax(0,1fr);grid-template-areas:"people" "checklist"}}
+@media(max-width:970px){.roster-slots{grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr))}}
+@media(max-width:540px){.roster-slots{grid-template-columns:minmax(0,1fr)}}
+.chips .fresh{border-left:4px solid #587840;background:#eef5e5}
+.badge-new{background:#385c2f;color:white;font-size:.8rem;border-radius:1rem;padding:.15rem .6rem;margin-right:auto}
+.part-tools{display:flex;gap:.65rem;flex-wrap:wrap;margin:.6rem 0}
+.part-tools .primary{background:#34432b}
+.file-dialog{max-width:min(94vw,36rem);border:1px solid #b5c3aa;border-radius:12px;padding:1.4rem;overflow-wrap:anywhere}
+.file-dialog::backdrop{background:#14200f66}
+.file-dialog a,.file-dialog button{display:inline-block;margin:.35rem;padding:.6rem}
+.file-dialog a{color:#304a25}
+.file-dialog textarea{display:block;width:100%}
+
+.qualification-picker{flex:1 1 13rem;min-width:0;border:1px solid var(--border);border-radius:8px;background:white}
+.qualification-toggle{width:100%;text-align:left;padding:.55rem .7rem}
+.qualification-toggle::before{content:'▸ ';}
+.qualification-toggle[aria-expanded=true]::before{content:'▾ ';}
+.qualification-options[hidden]{display:none!important}
+.qualification-toggle:focus-visible{outline:2px solid currentColor;outline-offset:2px}
+.qualification-options{max-height:14rem;overflow:auto;padding:0 .7rem;border-top:1px solid var(--border)}
+} #planBox{max-width:1200px;margin:1rem auto;padding:1rem;--green:#424d35;--border:#ccd0c4;--ink:#202619} [hidden]{display:none!important}.jvline{display:grid;grid-template-columns: minmax(9em,25%) 1fr;gap:6px;margin:.45rem 0}.jvline button{overflow:hidden;white-space:nowrap;min-width:5px;padding:3px;background:#546842;color:white;border-radius:4px}</style><link rel="stylesheet" href="bw-kalenderwoche-v1.css"><style>@scope (.yearTime){:scope{--light-olive:#dfe5d5;--line:#c9d1c1;--ink:#202619}.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem;margin-top:.7rem}table{width:100%;border-collapse:collapse}.timeline-scroll{overflow:auto;margin:12px 0}
+.timeline-scroll table{min-width:1100px;text-align:center}
+.timeline-scroll th:first-child{position:sticky;left:0;background:#edf3f7;text-align:left;min-width:110px}
+.timeline-scroll td,.timeline-scroll th{padding:5px;white-space:nowrap}
+.timeline-scroll .weekend{background:#edf1f5}
+.timeline-scroll .holiday{background:#f2e9d7}
+.timeline-legend{display:flex;flex-wrap:wrap;gap:8px 14px}
+.timeline-legend span{display:inline-flex;align-items:center;gap:6px}
+.timeline-legend .legend-toggle{display:inline-flex;align-items:center;gap:6px;padding:4px 7px;background:#fff;color:#252b22;border:1px solid var(--line)}
+.timeline-legend .legend-toggle[aria-pressed="false"]{text-decoration:line-through;background:#e6e9dc}
+.timeline-legend .legend-toggle[aria-pressed="false"] i{opacity:.4}
+.timeline-scroll td{padding:5px 0}
+.booking-bar,.booking-slot{display:block;height:12px;margin:2px 0}
+.booking-bar{position:relative;z-index:2;background:var(--booking-color);border-block:1px solid #18334950}
+.booking-bar.start{margin-left:3px;border-left:1px solid #18334950;border-radius:4px 0 0 4px}
+.booking-bar.end{margin-right:3px;border-right:1px solid #18334950;border-radius:0 4px 4px 0}
+.booking-bar.start.end{border-radius:4px}
+.timeline-legend i{width:16px;height:12px;background:var(--booking-color);border:1px solid #18334950;border-radius:3px}
+th,.daily-person strong,.timeline-scroll th:first-child{background:var(--light-olive)}
+.timeline-scroll .weekend{background:#eceee6}
+.timeline-scroll .holiday{background:#eee4ce}
+.timeline-scroll.week table{min-width:450px}
+button.booking-bar{width:100%;padding:0;border-radius:0}
+button.booking-bar.start{width:calc(100% - 3px)}
+button.booking-bar.end{width:calc(100% - 3px)}
+button.booking-bar.start.end{width:calc(100% - 6px)}
+button.booking-bar:hover:not(:disabled){background:var(--booking-color);filter:brightness(.9)}
+.timeline-scroll th:not(:first-child),.timeline-scroll td{position:relative;border-left:1px solid #d4d9cc}
+.timeline-scroll .today-column::before{content:"";position:absolute;z-index:1;top:0;bottom:0;left:50%;width:3px;transform:translateX(-1.5px);background:#c51f2f;box-shadow:0 0 0 1px #ffffff80;pointer-events:none}
+.timeline-scroll th.today-column::before{top:0}
+.initiative-timeline{border-color:#9aa68d;background:#f8f9f3}
+.initiative-timeline th:first-child{min-width:130px;background:#dfe5d5}
+.initiative-timeline td{min-width:24px}
+button.initiative-bar{height:16px;box-sizing:border-box;line-height:1;text-align:center}
+.initiative-count{display:inline-block;padding:0 2px;border-radius:3px;background:#fff;color:#29241b;font:700 10px/12px system-ui,sans-serif;vertical-align:top}
+.initiative-heading-toggle{font:inherit;text-align:left}.initiative-heading-toggle[aria-expanded="true"]::before{content:"▾  "}.initiative-heading-toggle[aria-expanded="false"]::before{content:"▸  "}}</style></head>
+<body>
+<div id="bw-access-notice" bw-access-state="loading">
+  <div class="bw-access-card" role="status" aria-atomic="true">
+    <img src="wappen.png" width="343" height="420" alt="" fetchpriority="high">
+    <h2 id="bw-access-title">Zugriff wird geprüft …</h2>
+    <p id="bw-access-detail" hidden></p>
+  </div>
+</div>
+<script src="bw-access-screen-v1.js"></script>
+
+<header class="bw-unified-header">
+  <div class="bw-header-inner">
+    <div class="bw-header-identity">
+      <div class="bw-header-mark"><img src="wappen.png" alt=""></div>
+      <div>
+        <p class="bw-brand"><span class="bw-brand-name" tabindex="0" aria-describedby="bw-brand-tooltip">BASIS</span><span class="bw-brand-tooltip" id="bw-brand-tooltip" role="tooltip">BASIS – Buchungs-, Ausbildungs-, Stammdaten- und Informationssystem</span> – Personal- und Ausbildungsübersicht 2. Kompanie</p>
+        <div class="bw-header-title-line"><h1 id="page-title">Jahresvorhaben</h1><small class="bw-header-version" title="Paketversion" hidden>V28</small></div>
+        <div class="bw-header-account"><small id="bw-current-user" hidden role="status"></small><span class="bw-header-account-placeholder">Konto: Wird ermittelt<br>Rollen: —</span></div>
+      </div>
+    </div>
+    <div class="bw-header-actions" role="group" aria-label="Seitenaktionen">
+      <button type="button" class="bw-header-action bw-start-button" data-home="#start" data-bw-link="Startseite">Startseite</button><script src="bw-start-v53.js"></script>
+      <button class="bw-header-action" id="personal-refresh" type="button">Aktualisieren</button>
+      <button class="bw-header-action" id="bw-feedback-open" hidden type="button" data-page="Jahresvorhaben">Feedback</button>
+    </div>
+    
+  </div>
+</header>
+
+<nav id="personal-nav" class="personal-nav" aria-label="Seitennavigation">
+  <div id="personal-table-tabs" role="tablist" aria-label="Jahresvorhaben">
+    <button id="start" type="button" role="tab" aria-controls="content" aria-selected="true" aria-current="page">Offene Plätze</button>
+    <button id="vorhaben" type="button" role="tab" aria-controls="content" aria-selected="false" tabindex="-1">Vorhaben</button>
+    <button id="listen" type="button" role="tab" aria-controls="content" aria-selected="false" tabindex="-1">Einschiffungsliste</button>
+  </div>
+<button id="plans" hidden>Planung</button><button id="templates" hidden>Vorlagen erstellen</button><button id="publicPlans" hidden>Öffentliche Ansicht</button></nav>
+<section id="planBox" hidden><button id="planRefresh">Planung neu laden</button><p id="planMessage" role="status"></p><div id="planContent"></div></section>
+<main>
+
+<p id="status" class="jahres-status" role="status"></p>
+<section id="pruefbericht" class="panel" role="alert" hidden></section>
+<section id="content" role="tabpanel" aria-labelledby="start"></section>
+
+</main>
+<dialog id="roster-export-dialog" aria-labelledby="roster-export-title">
+<h2 id="roster-export-title">Einschiffungsliste exportieren</h2>
+<p id="roster-export-status" role="status"></p>
+<p id="roster-export-diagnostic" role="status"></p>
+<a id="roster-export-link" hidden></a>
+<a id="roster-export-open" target="_blank" rel="noopener" hidden>PDF öffnen</a>
+<button id="roster-export-save" type="button" hidden>Speicherort wählen</button>
+<button id="roster-export-copy" type="button" hidden>Tabelle für Excel kopieren</button>
+<form method="dialog"><button autofocus>Schließen</button></form>
+</dialog>
+<dialog id="roster-person-dialog" aria-labelledby="roster-person-title">
+<header class="roster-person-heading">
+  <h2 id="roster-person-title"></h2>
+  <form method="dialog"><button autofocus>Schließen</button></form>
+</header>
+<form id="person-assignment-form">
+  <dl id="roster-person-fields"></dl>
+  <div id="person-assignment-actions" class="person-assignment-form toolbar" hidden>
+    <button id="person-assignment-save" type="submit">Personendetails speichern</button>
+    <p id="person-assignment-status" role="status"></p>
+  </div>
+</form>
+</dialog>
+<dialog id="bw-feedback-dialog"   aria-labelledby="bw-feedback-heading">
+<div class="bw-feedback-head"><h2 id="bw-feedback-heading">Feedback geben</h2><button type="button" id="bw-feedback-close" aria-label="Schließen">×</button></div>
+<form id="bw-feedback-form">
+<label>Art <select name="type" required><option>Fehler</option><option>Verbesserung</option><option selected>Feedback</option></select></label>
+<label>Name <input name="name" autocomplete="name" required maxlength="120"></label>
+<details class="bw-feedback-settings">
+<summary>Erweiterte Einstellungen</summary>
+<div class="bw-feedback-context">
+<label>Ansicht<select name="feedbackView"><option value="">Keine Angabe</option><option>Vorhaben</option><option>Einschiffungslisten</option><option>Reachback</option></select></label>
+<label>Funktion<select name="feedbackFunction"><option value="">Keine Angabe</option><option>Vorhaben pflegen</option><option>Personal eintragen</option><option>Export</option></select></label>
+</div>
+</details>
+<label for="bw-feedback-message">Beschreibung</label>
+<div class="bw-feedback-format" aria-label="Textformatierung"><button type="button" data-format="**">Fett</button><button type="button" data-format="*">Kursiv</button><button type="button" data-format="liste">Liste</button></div>
+<textarea id="bw-feedback-message" name="message" rows="8" maxlength="16000" required></textarea>
+<label>Screenshot, optional <input name="screenshot" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<button type="submit">Feedback senden</button>
+<p id="bw-feedback-result" role="status"></p>
+</form>
+</dialog>
+<script src="seatable-sdk-1.0.2.js"></script>
+<script src="account-label-v34.js"></script>
+<script src="bw-role-resolution-v74.js"></script>
+<script src="bw-page-title-v1.js"></script>
+<script src="vendor/pdf-lib.bundle.js"></script>
+<script src="bw-roster-pdf.js"></script>
+<script src="jahres-rechte-v19-release-v24.js"></script>
+<script src="jahres-zugriff.js"></script>
+<script src="bw-feedback-v43.js"></script>
+<script src="bw-links-v1.js"></script>
+<script src="basis-release-header.js"></script>
+</body></html>

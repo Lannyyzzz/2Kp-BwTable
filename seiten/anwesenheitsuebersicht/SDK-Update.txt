@@ -1,0 +1,10 @@
+BwTable HTML-Seiten mit SDK-Diagnose
+
+Das Sammel-ZIP entpacken und jedes Einzel-ZIP separat als HTML-Seite in der passenden Base hochladen.
+
+Ausbildungsübersicht: SDK 1.0.2 mit addLink und getCurrentUser.
+Anwesenheitsübersicht, Raumbuchungen, IT-Ausstattung, Kalenderübersicht und persönliches Dashboard: SDK 0.0.16.
+
+In der Kopfzeile auf SDK-Diagnose klicken, die gewünschte Aktion ausführen und Diagnose kopieren. Der Bereich zeigt SDK-Version, vorhandene Methoden, Initialisierung, Benutzerabfrage, Tabellenzugriffe, HTTP-Fehler und Laufzeiten. Die Diagnose sammelt keine Benutzerkennungen, Zeilenwerte oder Anfrage- und Antwortinhalte. In der Anwesenheitsübersicht gibt es zusätzlich die vorhandenen, separat abschaltbaren Debugtexte.
+
+Für den addLink-Test in Module und Unterrichte einen noch nicht verknüpften Unterricht auf ein Modul ziehen. In der Diagnose sollten addLink, die Tabelle Module und der HTTP-Status erscheinen. Die anschließend gelesenen Verknüpfungen werden geprüft. Bei einem Fehler schreibt die Seite nicht automatisch über updateRow weiter.

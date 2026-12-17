@@ -1,0 +1,114 @@
+<!doctype html><html lang="de" data-bw-access-pending><head>
+<meta name="author" content="Hauptbootsmann Henrik Bottner">
+<meta name="creator" content="Hauptbootsmann Henrik Bottner">
+<meta charset="utf-8"><script src="bw-native-date-picker.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Meine Aufgaben</title><link rel="stylesheet" href="basis-rollenvorschau.css"><link rel="stylesheet" href="basis-diagnose.css"><script src="basis-diagnose-10.js"></script><link rel="stylesheet" href="meine-aufgaben-v13.css"><link rel="stylesheet" href="bw-feedback-v19.css"><link rel="stylesheet" href="bw-access-screen-v1.css">
+  <link rel="stylesheet" href="bw-kopfzeile-v72.css">
+</head><body>
+<div id="bw-access-notice" bw-access-state="loading">
+  <div class="bw-access-card" role="status" aria-atomic="true">
+    <img src="wappen.png" width="343" height="420" alt="" fetchpriority="high">
+    <h2 id="bw-access-title">Zugriff wird geprüft …</h2>
+    <p id="bw-access-detail" hidden></p>
+  </div>
+</div>
+<script src="bw-access-screen-v1.js"></script>
+
+
+<header class="bw-unified-header">
+  <div class="bw-header-inner">
+    <div class="bw-header-identity">
+      <div class="bw-header-mark"><img src="wappen.png" alt=""></div>
+      <div>
+        <p class="bw-brand"><span class="bw-brand-name" tabindex="0" aria-describedby="bw-brand-tooltip">BASIS</span><span class="bw-brand-tooltip" id="bw-brand-tooltip" role="tooltip">BASIS – Buchungs-, Ausbildungs-, Stammdaten- und Informationssystem</span> – Personal- und Ausbildungsübersicht 2. Kompanie</p>
+        <div class="bw-header-title-line"><h1>Meine Aufgaben</h1><small class="bw-header-version" title="Paketversion" hidden>V4</small></div>
+        <div class="bw-header-account"><small id="bw-current-user" hidden role="status"></small><span class="bw-header-account-placeholder">Konto: Wird ermittelt<br>Rollen: —</span></div>
+      </div>
+    </div>
+    <div class="bw-header-actions" role="group" aria-label="Seitenaktionen">
+      <button type="button" class="bw-header-action bw-start-button" data-home="[data-task-tab=&quot;own&quot;]" data-bw-link="Startseite">Startseite</button><script src="bw-start-v53.js"></script>
+      <button class="bw-header-action" type="button" id="task-refresh">Aktualisieren</button>
+      <button class="bw-header-action" id="bw-feedback-open" type="button" data-page="Meine Aufgaben">Feedback</button>
+    </div>
+    
+  </div>
+</header>
+<nav class="tasks-nav" aria-label="Aufgabenbereiche">
+<button type="button" data-task-tab="own" aria-controls="task-list-panel" hidden>Meine Aufgaben</button>
+<button type="button" data-task-tab="messages" aria-controls="task-list-panel" hidden>Rückmeldung</button>
+<button type="button" data-task-tab="create" aria-controls="task-create" hidden>Aufgaben anlegen</button>
+</nav>
+<main id="task-page" data-task-version="13">
+<p id="task-notice" role="status"></p>
+<section id="task-list-panel" class="task-layout" hidden>
+<div>
+<h2 id="task-list-title">Meine Aufgaben</h2>
+<div class="task-toolbar">
+<label>Ansicht<select id="task-view"><option value="cards">Kacheln</option><option value="table">Tabelle</option></select></label>
+<label>Sortieren nach<select id="task-sort"><option value="received">Zuletzt eingegangen</option><option value="deadline">Meldeschluss</option></select></label>
+<label class="task-check"><input id="task-archive" type="checkbox"> Archiv einblenden</label>
+</div>
+<div id="task-action-filters" class="task-action-filters" aria-label="Handlungsbedarf"></div>
+<div id="task-list"></div>
+</div>
+<aside class="task-side" aria-label="Aufgabenübersicht">
+<div class="task-counts">
+<div><strong id="task-count-open">0</strong><span>Offene Aufgaben</span></div>
+<div><strong id="task-count-assigned-open">0</strong><span>Vergebene Aufgaben offen</span></div>
+<div><strong id="task-count-closed">0</strong><span>Abgeschlossen</span></div>
+</div>
+<section class="important-panel" aria-labelledby="task-important-title">
+<h2 id="task-important-title">Wichtige Aufgaben</h2>
+<div id="task-important-list"></div>
+</section>
+</aside>
+</section>
+<form id="task-create" hidden><fieldset><legend>Aufgabe anlegen</legend>
+<label>Titel<input name="titel" required maxlength="160"></label>
+<label>Aufgabentext<textarea name="text" required rows="5"></textarea></label>
+<label>Meldeschluss<input name="frist" type="datetime-local"></label>
+<label>Auftragsdateien (optional)<input name="datei" type="file" multiple></label>
+<label class="task-check"><input name="wichtig" type="checkbox"> Wichtig</label>
+<fieldset class="task-targets">
+<legend>Empfänger</legend>
+<div class="task-person-search">
+<label for="task-person-input">Einzelpersonen suchen</label>
+<input id="task-person-input" type="search" autocomplete="off" placeholder="Name eingeben" aria-describedby="task-person-help">
+<small id="task-person-help">Mit Tab oder Enter übernehmen.</small>
+<div id="task-person-matches"></div>
+<div id="task-person-selection" aria-label="Ausgewählte Einzelpersonen"></div>
+</div>
+<details id="task-groups"><summary>Fachbereiche und Teileinheiten</summary>
+<fieldset><legend>Fachbereiche</legend><div id="task-fields" class="task-group-options"></div></fieldset>
+<fieldset><legend>Teileinheiten</legend><div id="task-units" class="task-group-options"></div></fieldset>
+</details>
+</fieldset>
+<button>Aufgabe vergeben</button>
+</fieldset><output role="status"></output></form>
+</main>
+<dialog id="task-dialog" aria-label="Aufgabendetails">
+<div class="task-dialog-top"><button type="button" id="task-dialog-close" aria-label="Schließen">×</button></div>
+<div id="task-dialog-body"></div>
+</dialog><dialog id="bw-feedback-dialog" aria-labelledby="bw-feedback-heading">
+<div class="bw-feedback-head"><h2 id="bw-feedback-heading">Feedback geben</h2><button type="button" id="bw-feedback-close" aria-label="Schließen">×</button></div>
+<form id="bw-feedback-form">
+<label>Art <select name="type" required><option>Fehler</option><option>Verbesserung</option><option selected>Feedback</option></select></label>
+<label>Name <input name="name" autocomplete="name" required maxlength="120"></label>
+<details class="bw-feedback-settings">
+<summary>Erweiterte Einstellungen</summary>
+<div class="bw-feedback-context">
+<label>Ansicht<select name="feedbackView"><option value="">Keine Angabe</option><option>Meine Aufgaben</option><option>Rückmeldung</option><option>Aufgaben anlegen</option></select></label>
+<label>Funktion<select name="feedbackFunction"><option value="">Keine Angabe</option><option>Aufgaben filtern</option><option>Aufgabe anlegen</option><option>Rückmeldung geben</option><option>Aufgabe abschließen</option><option>Aufgabe wieder öffnen</option></select></label>
+</div>
+</details>
+<label for="bw-feedback-message">Beschreibung</label>
+<div class="bw-feedback-format" aria-label="Textformatierung"><button type="button" data-format="**">Fett</button><button type="button" data-format="*">Kursiv</button><button type="button" data-format="liste">Liste</button></div>
+<textarea id="bw-feedback-message" name="message" rows="8" maxlength="16000" required></textarea>
+<label>Screenshot, optional <input name="screenshot" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<button type="submit">Feedback senden</button>
+<p id="bw-feedback-result" role="status"></p>
+</form>
+</dialog>
+<script src="seatable-sdk-1.0.2.js"></script><script src="meine-aufgaben-v13-access-config.js"></script><script src="account-label-v34.js"></script><script src="bw-role-resolution-v74.js"></script><script src="meine-aufgaben-v13-access-ladekarte-v74.js"></script><script src="bw-feedback-v43.js"></script><script src="bw-links-v1.js"></script>
+</body><script defer src="basis-release-header.js"></script>
+</html>

@@ -1,0 +1,109 @@
+<!doctype html><html data-bw-access-pending lang="de"><head>
+<meta name="author" content="Hauptbootsmann Henrik Bottner">
+<meta name="creator" content="Hauptbootsmann Henrik Bottner">
+<meta charset="utf-8"><script src="bw-native-date-picker.js" defer></script>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>IT-Ausstattung</title><link rel="stylesheet" href="basis-rollenvorschau.css"><link rel="stylesheet" href="basis-diagnose.css"><script src="basis-diagnose-6.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4ee;color:#273124;font:16px system-ui}header{background:#343f2e;color:white;padding:20px}main{max-width:1300px;margin:auto;padding:20px}h1{margin:0}nav,form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}label{display:grid;gap:4px}input,select,button{font:inherit;padding:7px}button,summary{cursor:pointer}button{background:#425438;color:white;border:0;border-radius:5px}button:focus-visible{outline:3px solid #b36500}button:disabled{opacity:.5}.scroll{overflow:auto}.plan{position:relative;min-width:850px;background:white}.plan img{display:block;width:100%;filter:contrast(1.12)}.plan button{position:absolute;transform:translate(-50%,-50%);background:#405933;color:white;padding:4px 7px}.plan button.empty{background:#505b68}dialog{width:min(850px,94vw);max-height:85vh;border:1px solid #859376;border-radius:10px}dialog::backdrop{background:#0007}article,details{background:white;padding:12px;margin:8px 0;border:1px solid #ced5c5;border-radius:7px}form label{flex:1 1 220px}summary{font-weight:600}output{display:block}
+*{box-sizing:border-box}body{margin:0;color:#252b22;background:#f2f2e9;font:15px Inter,system-ui,sans-serif}header,nav{background:#282e24;color:white;padding:20px}header{display:flex;align-items:center;gap:16px}header img{width:49px}h1,h2,p{margin:0 0 10px}h1{margin:0;font-size:29px}small{color:#d2d7c9}.layout{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:100vh}nav button{width:100%;text-align:left;margin:3px 0}nav button[aria-current]{background:#697654}main{padding:24px;background:linear-gradient(#f2f2e9f5,#f2f2e9f5),url(bundeswehr-tarn-polygon.jpg)}section,article{background:#fff;border:1px solid #c8ccbc;border-radius:10px;padding:17px;margin-bottom:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px}label{display:grid;gap:5px;margin-bottom:10px}input,select,textarea,button{font:inherit;padding:9px;border:1px solid #a2aa94;border-radius:6px}button{background:#48543a;color:white;cursor:pointer}button:disabled{opacity:.5;cursor:default}.table{overflow:auto}table{border-collapse:collapse;width:100%;min-width:670px}th,td{text-align:left;padding:8px;border-bottom:1px solid #d9ddce}th{background:#e6e9dc}.chip{display:block;border-radius:5px;padding:4px 6px;background:#e6edda;margin:3px 0}.blocked{background:#f2d9d4}.muted{color:#535d4e}.error{color:#942828}fieldset{border:0;padding:0;margin:0}output{display:block;margin:0 0 12px}[hidden]{display:none!important}@media(max-width:720px){.layout{grid-template-columns:1fr}nav{display:flex;flex-wrap:wrap;gap:5px;padding:8px}main{padding:12px}}
+.layout{display:block}nav{display:flex;flex-wrap:wrap;gap:4px;padding:6px 20px;border-top:1px solid #ffffff24}nav button{width:auto;margin:0;background:transparent;border:0}nav button:hover{background:#48543a}.table th,.table td{min-width:6rem}.table th:first-child,.table td:first-child{position:sticky;left:0;min-width:11rem;background:#f2f2e9;z-index:1}.table td .chip{font-size:.82rem}#refresh{margin-bottom:10px}
+form{display:flex;flex-wrap:wrap;gap:12px;align-items:end}form label{flex:1 1 220px}.scroll{overflow:auto}.plan{position:relative;min-width:850px}.plan img{display:block;width:100%;filter:contrast(1.12)}.plan button{position:absolute;transform:translate(-50%,-50%);padding:4px 7px}.plan button.empty{background:#505b68}dialog{width:min(850px,94vw);max-height:85vh;border:1px solid #859376;border-radius:10px}dialog::backdrop{background:#0007}details{padding:8px;border-bottom:1px solid #ced5c5}summary{cursor:pointer;font-weight:600}.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.system-options{max-height:10rem;overflow:auto}.system-options label{display:flex;align-items:center;gap:6px}
+#print-title{display:none}
+@media print{body.print-inventory :is(header,nav,.tools,#map-page,#halle-81,#keller-plan,.search-controls,dialog,#results form){display:none!important}body.print-inventory #print-title{display:block}body.print-inventory main{background:none;padding:0}body.print-inventory #search-page{border:0;padding:0}body.print-inventory #results article{padding:6px}body.print-inventory #results details{break-inside:avoid}}
+.filter-picker{position:relative;min-width:0}.filter-picker>label{margin:0}.filter-picker input[type=search]{width:100%}.filter-picker .system-options{display:none;position:absolute;z-index:5;left:0;right:0;background:white;border:1px solid #a2aa94;border-radius:6px;padding:6px}.filter-picker:focus-within .system-options{display:block}.filter-picker label{overflow-wrap:anywhere}
+#bw-current-user{display:inline-block;flex:none;margin-inline-start:8px;padding:4px 8px;border:1px solid currentColor;border-radius:6px;font-size:.78rem;color:#dfead7}
+.basement-plan{max-width:760px;background:#d7dccf;border:3px solid #48543a;border-radius:4px;padding:4px}
+.basement-rooms{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.basement-room{min-width:0;min-height:84px;display:grid;align-content:center;justify-items:center;gap:4px;border:2px solid #68775b;border-radius:2px;margin:0;padding:6px;overflow-wrap:anywhere}
+.basement-room small{font-weight:500}.basement-room.empty{background:#edf0e7;color:#36442e}.basement-reserve{border-style:dashed;background:#eef0e8;color:#4b5543;text-align:center}
+.basement-corridor{text-align:center;border-top:2px solid #68775b;margin-top:4px;padding:6px;background:#eef1e8;color:#47523e}
+#results summary .inventory-remark{color:#455740;font-weight:500;white-space:pre-wrap;overflow-wrap:anywhere}
+
+.inventory-document-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;min-width:0}
+form .inventory-document-pair{flex:1 1 420px}
+.inventory-document-pair input{min-width:0;width:100%}
+.inventory-document-pair a{overflow-wrap:anywhere}
+@media (max-width:420px){.inventory-document-pair{grid-template-columns:minmax(0,1fr)}}
+</style><link rel="stylesheet" href="sdk-debug.css">
+<link rel="stylesheet" href="bw-access-screen-v1.css">
+  <link rel="stylesheet" href="bw-kopfzeile-v72.css">
+</head><body>
+<div id="bw-access-notice" bw-access-state="loading">
+  <div class="bw-access-card" role="status" aria-atomic="true">
+    <img src="wappen.png" width="343" height="420" alt="" fetchpriority="high">
+    <h2 id="bw-access-title">Zugriff wird geprüft …</h2>
+    <p id="bw-access-detail" hidden></p>
+  </div>
+</div>
+<script src="bw-access-screen-v1.js"></script>
+
+<header class="bw-unified-header">
+  <div class="bw-header-inner">
+    <div class="bw-header-identity">
+      <div class="bw-header-mark"><img src="wappen.png" alt=""></div>
+      <div>
+        <p class="bw-brand"><span class="bw-brand-name" tabindex="0" aria-describedby="bw-brand-tooltip">BASIS</span><span class="bw-brand-tooltip" id="bw-brand-tooltip" role="tooltip">BASIS – Buchungs-, Ausbildungs-, Stammdaten- und Informationssystem</span> – Personal- und Ausbildungsübersicht 2. Kompanie</p>
+        <div class="bw-header-title-line"><h1>IT-Ausstattung</h1><small class="bw-header-version" title="Paketversion" hidden>V4</small></div>
+        <div class="bw-header-account"><small id="bw-current-user" hidden role="status"></small><span class="bw-header-account-placeholder">Konto: Wird ermittelt<br>Rollen: —</span></div>
+      </div>
+    </div>
+    <div class="bw-header-actions" role="group" aria-label="Seitenaktionen">
+      <button type="button" class="bw-header-action bw-start-button" data-home="[data-page=&quot;map-page&quot;]" data-bw-link="Startseite">Startseite</button><script src="bw-start-v53.js"></script>
+      <button class="bw-header-action" id="reload">Aktualisieren</button>
+      <button class="bw-header-action" type="button" id="bw-feedback-open" data-page="IT - Ausstattung">Feedback</button>
+    </div>
+    <div class="bw-header-extras"><details class="bw-sdk-debug" id="bw-sdk-debug" hidden data-package="V31" data-sdk="1.0.2"><summary>SDK-Diagnose</summary><div class="bw-debug-box"><button type="button">Diagnose kopieren</button><output role="status"></output><pre></pre></div></details></div>
+  </div>
+</header><style>#bw-current-user {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#bw-current-user[hidden] { display: none !important; }
+</style><link rel="stylesheet" href="bw-feedback-v19.css">
+<nav aria-label="Bereiche"><button data-page="map-page" aria-current="page">Startseite · Grundriss</button><button data-page="search-page">Suche</button><button data-page="my-it-page">Mein Bereich</button></nav>
+<main><div class="tools"><span id="status" role="status"></span></div>
+<section id="map-page"><h2>Gebäude 57 · 2. Obergeschoss</h2><div class="scroll"><div class="plan" id="plan"><img src="stockwerk.png" alt="Grundriss des zweiten Obergeschosses"></div></div></section>
+<section id="halle-81" aria-labelledby="halle-81-title">
+  <h2 id="halle-81-title">Halle 81</h2>
+  <svg viewBox="0 0 800 160" width="800" style="display:block;max-width:100%;height:auto" role="img" aria-label="Platzhalter für Halle 81">
+    <rect x="2" y="2" width="796" height="156" rx="10" fill="#eef1e9" stroke="#a2aa94" stroke-dasharray="6 5"/>
+    <text x="400" y="86" text-anchor="middle" font-family="system-ui, sans-serif" font-size="20" fill="#48543a">Grundriss folgt</text>
+  </svg>
+</section>
+<section id="keller-plan" aria-labelledby="keller-title">
+  <h2 id="keller-title">Gebäude 57 · Kellerräume</h2>
+  <div class="basement-plan" aria-label="Schematischer Kellergrundriss">
+    <div id="keller-rooms" class="basement-rooms"></div>
+    <div class="basement-corridor">Flur</div>
+  </div>
+</section>
+<section id="search-page" hidden><div class="search-controls"><div>
+<div id="filters" class="grid"></div></div>
+<label><span><input type="checkbox" id="unmapped"> Nur Geräte ohne Raum im Plan</span></label><button id="reset">Filter zurücksetzen</button> <button id="add-device" disabled>Gerät anlegen</button> <button id="print" disabled>Ergebnis drucken</button></div><h2 id="print-title">IT-Ausstattung</h2><h2>Inventar</h2><div id="results"></div></section>
+<section id="my-it-page" hidden><h2>Meine IT</h2><p id="my-it-status" role="status">BwTable-Konto wird geprüft …</p><div id="my-it-items"></div></section>
+</main><dialog id="detail"><button id="close">Schließen</button><h2 id="room-title"></h2><div id="room-items"></div></dialog>
+<dialog id="new-device" aria-labelledby="new-device-title"><button id="close-new-device">Schließen</button><h2 id="new-device-title">Gerät anlegen</h2><div id="new-device-form"></div></dialog>
+<style>html[data-bw-access-pending] body>*:not(#bw-access-notice){display:none!important}</style><script src="seatable-sdk-1.0.2.js"></script><script src="it-ausstattung-v43-access-config.js"></script><script src="account-label-v34.js"></script><script src="bw-role-resolution-v74.js"></script><script src="it-ausstattung-v41-access-ladekarte-paket64-v74.js"></script><dialog id="bw-feedback-dialog" aria-labelledby="bw-feedback-heading">
+<div class="bw-feedback-head"><h2 id="bw-feedback-heading">Feedback geben</h2><button type="button" id="bw-feedback-close" aria-label="Schließen">×</button></div>
+<form id="bw-feedback-form">
+<label>Art <select name="type" required><option>Fehler</option><option>Verbesserung</option><option selected>Feedback</option></select></label>
+<label>Name <input name="name" autocomplete="name" required maxlength="120"></label>
+<details class="bw-feedback-settings">
+<summary>Erweiterte Einstellungen</summary>
+<div class="bw-feedback-context">
+<label>Ansicht<select name="feedbackView"><option value="">Keine Angabe</option><option>Startseite · Grundriss</option><option>Gebäude 57 · Kellerräume</option><option>Suche</option><option>Mein Bereich</option></select></label>
+<label>Funktion<select name="feedbackFunction"><option value="">Keine Angabe</option><option>Inventar suchen und filtern</option><option>Gerät anlegen</option><option>Gerät bearbeiten</option><option>Übergabebelege verlinken</option><option>Prüfberichte verlinken</option></select></label>
+</div>
+</details>
+<label for="bw-feedback-message">Beschreibung</label>
+<div class="bw-feedback-format" aria-label="Textformatierung"><button type="button" data-format="**">Fett</button><button type="button" data-format="*">Kursiv</button><button type="button" data-format="liste">Liste</button></div>
+<textarea id="bw-feedback-message" name="message" rows="8" maxlength="16000" required></textarea>
+<label>Screenshot, optional <input name="screenshot" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<button type="submit">Feedback senden</button>
+<p id="bw-feedback-result" role="status"></p>
+</form>
+</dialog><script src="bw-feedback-v43.js"></script><script src="bw-links-v1.js"></script>
+</body><script defer src="basis-release-header.js"></script>
+</html>

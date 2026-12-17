@@ -1,0 +1,136 @@
+<!doctype html><html lang="de" data-bw-access-pending><head>
+<meta name="author" content="Hauptbootsmann Henrik Bottner">
+<meta name="creator" content="Hauptbootsmann Henrik Bottner">
+<meta charset="utf-8">
+<script src="bw-native-date-picker.js" defer></script><meta name="viewport" content="width=device-width,initial-scale=1"><title>Schwarzes Brett</title><link rel="stylesheet" href="basis-rollenvorschau.css"><link rel="stylesheet" href="basis-diagnose.css"><script src="basis-diagnose-14.js"></script><link rel="stylesheet" href="schwarzes-brett-v10-info.css"><link rel="stylesheet" href="sdk-debug.css"><link rel="stylesheet" href="bw-feedback-v19.css"><link rel="stylesheet" href="bw-access-screen-v1.css">
+  <link rel="stylesheet" href="bw-kopfzeile-v72.css">
+<link rel="stylesheet" href="bw-eintragungslisten-v15.css">
+</head><body>
+<div id="bw-access-notice" bw-access-state="loading">
+  <div class="bw-access-card" role="status" aria-atomic="true">
+    <img src="wappen.png" width="343" height="420" alt="" fetchpriority="high">
+    <h2 id="bw-access-title">Zugriff wird geprüft …</h2>
+    <p id="bw-access-detail" hidden></p>
+  </div>
+</div>
+<script src="bw-access-screen-v1.js"></script>
+
+<header class="bw-unified-header">
+  <div class="bw-header-inner">
+    <div class="bw-header-identity">
+      <div class="bw-header-mark"><img src="wappen.png" alt=""></div>
+      <div>
+        <p class="bw-brand"><span class="bw-brand-name" tabindex="0" aria-describedby="bw-brand-tooltip">BASIS</span><span class="bw-brand-tooltip" id="bw-brand-tooltip" role="tooltip">BASIS – Buchungs-, Ausbildungs-, Stammdaten- und Informationssystem</span> – Personal- und Ausbildungsübersicht 2. Kompanie</p>
+        <div class="bw-header-title-line"><h1>Schwarzes Brett</h1><small class="bw-header-version" title="Paketversion" hidden>V5</small></div>
+        <div class="bw-header-account"><small id="bw-current-user" hidden role="status"></small><span class="bw-header-account-placeholder">Konto: Wird ermittelt<br>Rollen: —</span></div>
+      </div>
+    </div>
+    <div class="bw-header-actions" role="group" aria-label="Seitenaktionen">
+      <button type="button" class="bw-header-action bw-start-button" data-home="nav button" data-bw-link="Startseite">Startseite</button><script src="bw-start-v53.js"></script>
+      <button class="bw-header-action" id="info-refresh" type="button">Aktualisieren</button>
+      <button class="bw-header-action" id="bw-feedback-open" type="button" data-page="Schwarzes Brett">Feedback</button>
+    </div>
+    <div class="bw-header-extras"><details id="bw-sdk-debug" class="bw-sdk-debug" hidden data-package="Schwarzes Brett V16" data-sdk="1.0.2"><summary>SDK-Diagnose</summary><div class="bw-debug-box"><button type="button">Diagnose kopieren</button><output role="status"></output><pre></pre></div></details></div>
+  </div>
+</header><style>#bw-current-user {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#bw-current-user[hidden] { display: none !important; }
+</style><nav id="info-nav" aria-label="Schwarzes Brett"><button type="button" data-info-tab="schwarzes-brett" hidden>Informationen</button><button type="button" data-info-tab="termine" hidden>Termine</button><button type="button" data-info-tab="vorhaben" hidden>Vorhaben</button><button type="button" data-info-tab="befehle" hidden>Befehle</button><button type="button" data-info-tab="fuer-mich" hidden>Für mich relevant</button><button type="button" data-info-tab="melden-bei" hidden>Melden bei</button><button type="button" data-info-tab="listen" hidden>Listen</button><button type="button" data-info-tab="eintragung" hidden>Eintragung</button><button type="button" data-info-tab="korrektur-aenderung" hidden>Korrektur und Änderung</button></nav>
+<main><p id="info-notice" role="status"></p>
+<div id="info-filters" hidden>
+<label>Beiträge suchen<input id="info-search" type="search" placeholder="Titel, Text oder Autor"></label>
+<label>Zeitraum<select id="info-period"><option value="all">Alle Zeiträume</option><option value="0">Heute</option><option value="1">Gestern</option><option value="2">Diese Woche</option><option value="3">Letzte Woche</option><option value="4">Älter</option></select></label>
+<label>Sortierung<select id="info-sort"><option value="new">Neueste zuerst</option><option value="old">Älteste zuerst</option></select></label>
+</div><section data-info-panel="schwarzes-brett" hidden><h2>Informationen</h2><div id="info-board-list" class="info-periods"></div></section>
+<section data-info-panel="fuer-mich" hidden><h2>Für mich relevant</h2>
+<div class="info-personal-columns"><div id="info-personal-list" class="info-periods"></div>
+<aside aria-labelledby="info-own-reports-heading"><h3 id="info-own-reports-heading">Meine Meldelisten</h3><p id="info-own-report-action" role="status"></p><div id="info-own-reports" class="info-personal-reports"></div></aside></div></section>
+<section data-info-panel="melden-bei" hidden><h2 id="info-report-heading">Melden bei</h2><p id="info-report-action" role="status"></p><div id="info-report-list" class="info-list info-report-stations" role="region" aria-labelledby="info-report-heading"></div></section>
+<section data-info-panel="listen" hidden><h2>Listen</h2><p id="bw-eintragung-fehler" role="status"></p><div id="bw-eintragung-listen"></div></section>
+<section data-info-panel="eintragung" hidden><h2 id="info-entry-heading">Eintragung</h2>
+<div class="bw-listen-forms"><form id="bw-eintragung-erstellen" class="bw-listen-form" hidden>
+<fieldset><legend>Neue Eintragungsliste</legend><label>Titel<input name="titel" required maxlength="160"></label><label>Meldestelle<select name="meldestelle" data-people required></select></label><label>Termin<input name="datum" type="date"></label><label>Ort<input name="ort" maxlength="160"></label><label>Hinweis<textarea name="hinweis" rows="3"></textarea></label>
+<button type="submit">Leere Liste erstellen</button></fieldset><output role="status"></output></form><form id="bw-eintragung-hinzufuegen" class="bw-listen-form" hidden>
+<fieldset><legend>Personen zu Eintragungsliste hinzufügen</legend><label>Eintragungsliste<select name="liste" required></select></label><label>Personen<select name="personen" data-people multiple size="5" required></select></label>
+<button type="submit">Personen eintragen</button></fieldset><output role="status"></output></form></div><div class="info-list info-entry-row" role="region" aria-labelledby="info-entry-heading" tabindex="0">
+<form id="info-post" hidden><fieldset><legend>Beitrag veröffentlichen</legend><label>Rubrik<select name="rubrik"></select></label><label>Datum<input name="datum" type="date"></label><label>Titel<input name="titel" required maxlength="160"></label><label>Ort<input name="ort" maxlength="160"></label><label>Text<textarea name="text" rows="5" required></textarea></label><label class="info-important-label"><input name="wichtig" type="checkbox">Wichtig</label><label>Datei (optional)<input name="datei" type="file" multiple></label><fieldset id="info-groups"><legend>Personengruppen</legend></fieldset><label>Personen<select name="personen" data-people multiple size="5"></select></label><button>Veröffentlichen</button></fieldset><output role="status"></output></form>
+<form id="info-assign" hidden><fieldset><legend>Buchung auf bestehender Meldeliste</legend><label>Meldeliste<select name="meldung" id="info-report-select" required></select></label><label>Meldepflichtige<select name="personen" data-people multiple required size="5"></select></label><label>Hinweis (optional)<textarea name="hinweis" rows="3"></textarea></label><label>Melden bis (optional)<input name="frist" type="date"></label><button>Buchung veröffentlichen</button></fieldset><output role="status"></output></form>
+<form id="info-new-report-list" hidden>
+<fieldset>
+<legend>Neue Meldeliste</legend>
+<label>Listenname<input name="listenname" required></label>
+<label>Meldestelle<select name="meldestelle" required><option value="">Meldestelle auswählen</option></select></label>
+<label>Meldepflichtige (optional)<select name="personen" data-people multiple size="5"></select></label>
+<label>Hinweis (optional)<textarea name="hinweis" rows="3"></textarea></label>
+<label>Melden bis (optional)<input name="frist" type="date"></label>
+<button>Meldeliste erstellen</button>
+</fieldset><output role="status"></output>
+</form>
+</div></section><section data-info-panel="termine" hidden><h2>Termine</h2><div id="info-termine-list" class="info-periods"></div></section><section data-info-panel="vorhaben" hidden><h2>Vorhaben</h2><div id="info-vorhaben-list" class="info-periods"></div></section><section data-info-panel="befehle" hidden><h2>Befehle</h2><div id="info-befehle-list" class="info-periods"></div></section><section data-info-panel="korrektur-aenderung" hidden>
+<h2>Korrektur und Änderung</h2>
+<p id="info-correction-message" role="status"></p><div class="bw-listen-forms"><form id="bw-eintragung-entfernen" class="bw-listen-form" hidden>
+<fieldset><legend>Personen aus Eintragungsliste entfernen</legend><label>Eintragungsliste<select name="liste" required></select></label><label>Personen<select name="personen" data-people multiple size="5" required></select></label>
+<button type="submit">Personen austragen</button></fieldset><output role="status"></output></form><form id="bw-eintragung-loeschen" class="bw-listen-form" hidden>
+<fieldset><legend>Eintragungsliste löschen</legend><label>Eintragungsliste<select name="liste" required></select></label>
+<button type="submit">Eintragungsliste löschen</button></fieldset><output role="status"></output></form></div>
+<div class="info-list">
+<section id="info-remove-panel" class="info-remove-panel" hidden aria-labelledby="info-remove-heading">
+<h3 id="info-remove-heading">Personen einer Meldeliste entfernen</h3>
+<label for="info-remove-list">Meldeliste</label><select id="info-remove-list"><option value="">Meldeliste auswählen</option></select>
+<p id="info-remove-message" role="status"></p><div id="info-remove-people"></div></section>
+<section id="info-delete-list-panel" class="info-remove-panel" hidden aria-labelledby="info-delete-list-heading">
+<h3 id="info-delete-list-heading">Meldeliste löschen</h3>
+<label for="info-delete-list">Meldeliste</label><select id="info-delete-list"><option value="">Meldeliste auswählen</option></select>
+<button id="info-delete-list-button" type="button" disabled>Meldeliste löschen</button>
+<p id="info-delete-list-message" role="status"></p>
+</section>
+<section id="info-correct-post-panel" class="info-remove-panel" hidden>
+<h3>Beitrag bearbeiten oder löschen</h3>
+<label for="info-correct-post">Veröffentlichter Beitrag</label><select id="info-correct-post"></select>
+<div class="info-correction-actions"><button id="info-edit-post-button" type="button">Bearbeiten</button><button id="info-delete-post-button" type="button">Beitrag löschen</button></div>
+</section>
+</div></section>
+</main>
+<dialog id="info-edit-dialog" aria-labelledby="info-edit-heading">
+<form id="info-edit-form">
+<h2 id="info-edit-heading">Beitrag bearbeiten</h2>
+<label>Rubrik<select name="rubrik"></select></label>
+<label>Datum<input name="datum" type="date"></label>
+<label>Titel<input name="titel" required maxlength="160" autofocus></label>
+<label>Ort<input name="ort" maxlength="160"></label>
+<label>Text<textarea name="text" rows="5" required></textarea></label>
+<label class="info-important-label"><input name="wichtig" type="checkbox">Wichtig</label>
+<fieldset id="info-edit-files" hidden><legend>Dateien behalten</legend><div id="info-edit-file-list"></div></fieldset>
+<label>Weitere Dateien<input name="datei" type="file" multiple></label>
+<p id="info-edit-message" role="status"></p>
+<div class="info-correction-actions"><button id="info-edit-save" type="submit">Speichern</button><button id="info-edit-cancel" type="button">Abbrechen</button></div>
+</form>
+</dialog><dialog id="info-report-dialog" aria-labelledby="info-report-dialog-title">
+<h2 id="info-report-dialog-title"></h2>
+<div id="info-report-dialog-content"></div>
+<form method="dialog"><button autofocus>Schließen</button></form>
+</dialog><dialog id="bw-feedback-dialog"   aria-labelledby="bw-feedback-heading">
+<div class="bw-feedback-head"><h2 id="bw-feedback-heading">Feedback geben</h2><button type="button" id="bw-feedback-close" aria-label="Schließen">×</button></div>
+<form id="bw-feedback-form">
+<label>Art <select name="type" required><option>Fehler</option><option>Verbesserung</option><option selected>Feedback</option></select></label>
+<label>Name <input name="name" autocomplete="name" required maxlength="120"></label>
+<details class="bw-feedback-settings">
+<summary>Erweiterte Einstellungen</summary>
+<div class="bw-feedback-context">
+<label>Ansicht<select name="feedbackView"><option value="">Keine Angabe</option><option>Informationen</option><option>Termine</option><option>Vorhaben</option><option>Befehle</option><option>Für mich relevant</option><option>Melden bei</option><option>Eintragung</option><option>Listen</option><option>Korrektur und Änderung</option></select></label>
+<label>Funktion<select name="feedbackFunction"><option value="">Keine Angabe</option><option>Beitrag eintragen</option><option>Beitrag bearbeiten</option><option>Beitrag löschen</option><option>Meldeliste erstellen</option><option>Meldeliste bearbeiten</option><option>Meldeliste löschen</option></select></label>
+</div>
+</details>
+<label for="bw-feedback-message">Beschreibung</label>
+<div class="bw-feedback-format" aria-label="Textformatierung"><button type="button" data-format="**">Fett</button><button type="button" data-format="*">Kursiv</button><button type="button" data-format="liste">Liste</button></div>
+<textarea id="bw-feedback-message" name="message" rows="8" maxlength="16000" required></textarea>
+<label>Screenshot, optional <input name="screenshot" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<button type="submit">Feedback senden</button>
+<p id="bw-feedback-result" role="status"></p>
+</form>
+</dialog><script src="seatable-sdk-1.0.2.js"></script><script src="schwarzes-brett-v15-access-config.js"></script><script src="account-label-v34.js"></script><script src="bw-role-resolution-v74.js"></script><script src="schwarzes-brett-v10-access-ladekarte-v74.js"></script><script src="bw-feedback-v43.js"></script><script src="bw-links-v1.js"></script>
+</body><script defer src="basis-release-header.js"></script>
+</html>

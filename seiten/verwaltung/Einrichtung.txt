@@ -1,0 +1,61 @@
+Zugriffsverwaltung V65
+
+Für den Abfrage-Assistenten lassen sich unter Rechte/Rollen → Abfrage-Assistent die fünf Datenquellen und die Vorlagengruppen Allgemein, Personal, Ausbildung, KTF und Material einzeln als Funktionen auswählen.
+Vorhandene Zuordnungen der Seite Personal werden unter Abfrage-Assistent angezeigt. Um auch den Namen direkt in BwTable zu ändern, die vorhandene Option Personal in Zugriffsmatrix → Seite und Rechte_Rollen → Seite in Abfrage-Assistent umbenennen. Für Vorlagen Nutzung oder Speichern und die zugehörigen Vorlagengruppen freigeben. Die Optionen gehören auch in die Mehrfachauswahl Zugriffsberechtigt der Tabelle Personal_Vorlagen.
+Die Funktion Abfragevorlagen aktualisieren erlaubt das Ändern der Abfragedatei von freigegebenen Vorlagen. Sie wird zusätzlich zu Abfragevorlagen laden vergeben.
+HTML-Seite in BwTable hochladen. Lesefreigaben: 2Kp Personal, Zugriffsmatrix und Rechte_Rollen.
+Für Zuordnungen Schreibfreigabe in Zugriffsmatrix, einschließlich der Links Nutzer, Rollen und Rechte. Nutzer verweist auf 2Kp Personal. Rollen und Rechte verweisen auf Rechte_Rollen. Die alte Spalte Rolle bleibt unbenutzt.
+Für die Personendetails DG_Grp, Teileinheit, ZgFhr und Benutzername in 2Kp Personal zum Anzeigen freigeben. Die Dienstgradgruppe ist in der Verwaltung schreibgeschützt.
+Rechte_Rollen ist der Wertevorrat. Art, Seite und Funktionen müssen dort gepflegt sein. Zum Anlegen und Ändern der Definitionen benötigt die Zugriffsverwaltung die entsprechende Schreibfreigabe.
+Den Zugriff auf diese Verwaltungsseite und ihre Schreiboperationen in BwTable absichern.
+
+Oben rechts muss V65 stehen. Im HTML-Seiteneditor das Einzel-ZIP hochladen. Im Status steht die Anzahl der aus Rechte_Rollen gelesenen Einträge.
+
+In den Tabellenberechtigungen der HTML-Seite „Zugriffe HTML“ in Zugriffsmatrix die Linkspalten Nutzer, Rollen (0CeQ) und Rechte (hy4N) für Anzeigen und Bearbeiten aktivieren. „Rolle“ (0Kp6) ist das alte Auswahlfeld. Funktionen (02dX) in Rechte_Rollen zum Anzeigen und, für die Funktionsverwaltung, Bearbeiten freigeben.
+
+Im Reiter Auswertung lassen sich mit zugriffsmatrix-verwalten die gespeicherten Funktionen einer Rolle oder eines Rechts je Seite nachlesen. Diese Ansicht verwendet den Funktionskatalog und benötigt die Lesefreigabe für Rechte_Rollen.
+
+Für To-do die Tabelle Verwaltungsaufgaben freigeben. todo-bearbeiten benötigt Anzeigen und Bearbeiten von Titel und Notiz. todo-loeschen benötigt Anzeigen und Löschen von Zeilen in Verwaltungsaufgaben. Beide Funktionen sind im Funktionskatalog unter Zugriffe → To-do aufgeführt.
+
+Verwaltung V43
+Die Seite „Zugriffe“ enthält die neuen Funktionsrechte ausbilder-zuordnen und zugehoerigkeit-zuordnen.
+Ausbilder zuordnen benötigt lesbare Zeilen aus 2Kp Personal, Module und Unterricht und Schreibzugriff auf Module → Ausbilder und Unterricht → Ausbilder. Die erste Auswahl unter Module, „Ohne Modulzuordnung“, zeigt rechts die nicht mit einem Modul verknüpften Unterrichte. Die Modulauswahl markiert alle zugehörigen Unterrichte. Abgewählte Unterrichte werden bei der Aktion übersprungen. Nur bei vollständiger Auswahl wird auch der Eintrag am Modul bearbeitet. Mit „Nur Unterrichte zuordnen“ werden die gewünschten Unterrichte einzeln ausgewählt.
+Zugehörigkeit zuordnen benötigt Lesefreigabe in 2Kp Personal sowie Schreibzugriff auf Zugehörigkeit. Ein Wechsel ersetzt den bisherigen Wert der Einfachauswahl. „×“ leert ihn für die betreffende Person.
+
+V43: Neues Funktionsrecht unter Ausbildungsübersicht: durchfuehrung-bestaetigen (zusätzlich zu ausbildungsabschluss). Erlaubt Sammelbestätigung und Entfernen von Nichtteilnehmern aus Feinplanung.
+
+
+Verwaltung V54 – Datensätze löschen
+Die Unterseite ist unter Zugriffe → Datensätze löschen über das Funktionsrecht datensaetze-loeschen erreichbar. Die HTML-Seite benötigt passende Lese- und Löschfreigaben für Abwesenheiten sowie Buchungen, Feinplanung und Ausbildungen. An den Rollen in BwTable ändert der Upload selbst nichts.
+
+Anwesenheit (ANW): Von und Bis zählen mit. Es werden nur Datensätze mit Abwesenheitsgrund Anw erfasst, deren Zeitraum vollständig innerhalb der Auswahl liegt. Überlappende Einträge werden separat angezeigt. Nach der Vorschau muss die Löschung bestätigt werden.
+
+Planungsdaten: Tabelle und Datensatz auswählen und Verknüpfungen prüfen. Die Vorschau zeigt verbundene Datensätze und den jeweiligen Status. Die Auswahl ist zunächst leer. Die Datensätze einzeln auswählen oder „Alle angezeigten auswählen“ nutzen und anschließend bestätigen. Der Status ist keine Löschvoraussetzung. Für die Verknüpfungsvorschau müssen Buchungen → Feinplanung, Feinplanung → Buchungen und Ausbildungen sowie Ausbildungen → Feinplanung lesbar sein. Bei unvollständiger oder geänderter Vorschau ist eine neue Prüfung erforderlich. Die Seite liest das Löschresultat zurück und meldet etwaige Teilerfolge.
+
+Für Wachplan in Zugriffsmatrix und Rechte_Rollen jeweils die Auswahloption Wachplan in der Spalte Seite ergänzen. Die Funktionen für Dienste ansehen und Dienst beantragen liegen unter Dashboard.
+
+KTF · Funktionskatalog
+Der Katalog enthält die aktuellen Abschnitte Stammdaten, IGF, MatBew und Abzeichen. Die bisherigen KTF-Funktionskennungen gelten weiter.
+
+Verwaltung V56 · Personal
+Der Funktionskatalog enthält die Seite Personal und ihre Rechte für Abfragen, Export, Ergebnisbearbeitung, Vorlagen und Feedback. Die benötigten Quelltabellen und das Schema der Vorlagentabelle sind in der Einrichtung zum Personalpaket beschrieben.
+
+Verwaltung V57 · Eintragungslisten
+Die Rechte stehen unter Schwarzes Brett in Eintragungslisten sowie Korrektur und Änderung. Das Dashboard übernimmt die dort vergebenen Listenrechte.
+
+Verwaltung V58
+Die Freigaben zur Listenansicht stehen unter Schwarzes Brett → Listen. Personalseite und Vorlagen verwenden Personal_Vorlagen mit Name und Datei.
+
+Verwaltung V64 – Angezeigter Seitentitel
+In Rechte_Rollen die Langtextspalte Seitentitel anlegen. Für Verwaltung zum Anzeigen und Bearbeiten, für den Abfrage-Assistenten zum Anzeigen freigeben. Die Angaben pflegst du je Rolle im Funktionskatalog. Die genaue Feldübersicht steht in BwTable-Spalten-einrichten.txt.
+
+V65 ergänzt Formularverwaltung im Funktionskatalog. In Seite der Tabellen Zugriffsmatrix und Rechte_Rollen den Auswahlwert Formularverwaltung anlegen.
+
+## Zentrale Startseiten-URL
+
+Gib der HTML-Seite Lesezugriff auf **Links**. Die Tabelle hat die Textspalten **Seitenname** und **URL-Link**. Die Zeile **Startseite** enthält die vollständige Zieladresse. Lade nach Änderungen die Seite neu. Die URL wird in einem neuen Tab geöffnet.
+
+Zugang in BASIS
+Die Seite Zugang führt die Funktionsrechte seite, zugang-anlegen und feedback-senden. Die Einbauschritte stehen in der Einrichtung.md des Einzelpakets Zugang.
+
+Formularverwaltung: Die Funktion vorlagen-loeschen erlaubt das Löschen von Vorlagen. Die HTML-Seite braucht zusätzlich die Löschfreigabe für Zeilen in Formulare.

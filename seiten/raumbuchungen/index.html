@@ -1,0 +1,110 @@
+<!doctype html>
+<html data-bw-access-pending lang="de">
+<meta name="author" content="Hauptbootsmann Henrik Bottner">
+<meta name="creator" content="Hauptbootsmann Henrik Bottner">
+
+<meta charset="utf-8"><script src="bw-native-date-picker.js" defer></script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="bw-date-anchor-paket62.css">
+<script src="bw-date-anchor-paket62.js"></script>
+<link rel="stylesheet" href="bw-kalenderwoche-v1.css">
+<script src="bw-kalenderwoche-v1.js"></script>
+<title>Raummanagement</title><link rel="stylesheet" href="basis-rollenvorschau.css"><link rel="stylesheet" href="basis-diagnose.css"><script src="basis-diagnose-13.js"></script>
+
+<!-- Paketversion: V33 -->
+<link rel="stylesheet" href="rooms-v12-r22.css">
+<link rel="stylesheet" href="sdk-debug.css">
+<link rel="stylesheet" href="bw-access-screen-v1.css">
+<link rel="stylesheet" href="bw-kopfzeile-v72.css">
+<div id="bw-access-notice" bw-access-state="loading">
+  <div class="bw-access-card" role="status" aria-atomic="true">
+    <img src="wappen.png" width="343" height="420" alt="" fetchpriority="high">
+    <h2 id="bw-access-title">Zugriff wird geprüft …</h2>
+    <p id="bw-access-detail" hidden></p>
+  </div>
+</div>
+<script src="bw-access-screen-v1.js"></script>
+<header class="bw-unified-header">
+  <div class="bw-header-inner">
+    <div class="bw-header-identity">
+      <div class="bw-header-mark"><img src="wappen.png" alt=""></div>
+      <div>
+        <p class="bw-brand"><span class="bw-brand-name" tabindex="0" aria-describedby="bw-brand-tooltip">BASIS</span><span class="bw-brand-tooltip" id="bw-brand-tooltip" role="tooltip">BASIS – Buchungs-, Ausbildungs-, Stammdaten- und Informationssystem</span> – Personal- und Ausbildungsübersicht 2. Kompanie</p>
+        <div class="bw-header-title-line"><h1>Raummanagement</h1><small class="bw-header-version" title="Paketversion" hidden>V4</small></div>
+        <div class="bw-header-account"><small id="bw-current-user" hidden role="status"></small><span class="bw-header-account-placeholder">Konto: Wird ermittelt<br>Rollen: —</span></div>
+      </div>
+    </div>
+    <div class="bw-header-actions" role="group" aria-label="Seitenaktionen">
+      <button type="button" class="bw-header-action bw-start-button" data-home="[data-view=&quot;start&quot;]" data-bw-link="Startseite">Startseite</button><script src="bw-start-v53.js"></script>
+      <button class="bw-header-action" id="refresh" type="button">Aktualisieren</button>
+      <button class="bw-header-action" type="button" id="bw-feedback-open" data-page="Raummanagement">Feedback</button>
+    </div>
+    <div class="bw-header-extras"><details class="bw-sdk-debug" id="bw-sdk-debug" hidden data-package="V33" data-sdk="1.0.2"><summary>SDK-Diagnose</summary><div class="bw-debug-box"><button type="button">Diagnose kopieren</button><output role="status"></output><pre></pre></div></details></div>
+  </div>
+</header><style>body:not([data-bw-diagnostics=allowed]) #bw-sdk-debug{display:none!important}</style><style>#bw-current-user {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#bw-current-user[hidden] { display: none !important; }
+</style><link rel="stylesheet" href="bw-feedback-v19.css">
+<nav aria-label="Bereiche"><button data-view="start" aria-current="page">Startseite</button><button data-view="monatsplan">Monatsplan</button><button data-view="anfragen" data-internal hidden>Raumanfragen</button><button data-view="antrag">Raum buchen</button><button data-view="buchung" data-internal hidden>Direkt buchen</button><button data-view="kapazitaet" data-internal hidden>Kapazitätsprüfung</button><button data-view="verwaltung" data-internal hidden>Raumpflege</button></nav>
+<main><div class="toolbar refresh-toolbar"><output id="message" role="status"></output></div><span id="connection" hidden></span>
+<div id="start">
+<section id="internal-dashboard" aria-labelledby="dashboard-title" hidden><div class="section-head"><h2 id="dashboard-title">Raumübersicht</h2><span id="snapshot" class="muted"></span></div><div id="room-metrics" class="metrics"></div>
+<div class="dashboard-lists"><div><h3>Jetzt frei</h3><div id="room-free-list"></div></div><div><h3>Handlungsbedarf</h3><div id="room-request-list"></div></div><div><h3>Neue Buchungen und Änderungen</h3><div id="room-recent-list"></div></div></div></section>
+<section aria-labelledby="week-title"><div class="section-head"><h2 id="week-title">Wochenbelegung</h2><p id="calendar-period" class="muted"></p></div>
+<div class="toolbar"><button id="week-prev" aria-label="Vorheriger Zeitraum">‹</button><button id="week-current">Heute</button><button id="week-next" aria-label="Nächster Zeitraum">›</button><label>Ansicht <select id="room-timeline-period"><option value="week">Woche</option><option value="month">Monat</option></select></label><label>Stichtag <input type="date" id="week"></label><label>Raum suchen <input type="search" id="search" placeholder="Name, Nummer oder Ausstattung"></label></div>
+<div class="toolbar sources"><label>Ausbildungen <select id="week-training-view"><option value="lessons">Unterrichte</option><option value="modules">Module</option></select></label><span>Buchungsquellen</span><label><input type="checkbox" name="booking-source" value="Raummanagement" checked> Raummanagement</label><label><input type="checkbox" name="booking-source" value="Feinplanung" checked> Feinplanung</label><label><input type="checkbox" id="show-source"> Herkunft an den Terminen</label><label><input type="checkbox" id="show-weekend" checked> Wochenende</label></div>
+<div class="timeline-scroll" id="calendar" aria-label="Wochenbelegung aller Räume"></div><div id="week-detail" hidden></div></section>
+</div>
+<section id="monatsplan" hidden aria-labelledby="month-title"><div class="section-head"><h2 id="month-title">Monatskalender</h2><div class="toolbar"><button id="book-selected">Raum buchen</button><label>Druckdatum <input id="room-print-day" type="date"></label><button id="room-print-btn">Tagesplan drucken</button></div></div>
+<div class="toolbar"><label>Raum <select id="month-room"></select></label><button id="month-prev" aria-label="Vorheriger Monat">‹</button><button id="month-current">Aktueller Monat</button><button id="month-next" aria-label="Nächster Monat">›</button><strong id="month-label"></strong></div>
+<div id="month-calendar"></div></section>
+<section id="anfragen" hidden><h2>Raumanfragen</h2><label>Status<select id="request-status"><option>Neu</option><option value="Planung abgeschlossen">Gebucht</option><option value="Storniert">Abgelehnt</option><option value="">Alle</option></select></label><div id="request-results"></div></section>
+<section id="antrag" hidden><h2>Raumbuchung beantragen</h2><form id="request-form"><fieldset disabled><div class="grid"><label>Raum<select name="room" required></select></label><label>Beginn<input name="start" type="datetime-local" required></label><label>Ende<input name="end" data-bw-date-anchor="[name=start]" type="datetime-local" required></label></div><label>Bezeichnung<input name="title" maxlength="120" required></label><label>Beschreibung / Ausbildungsinhalt<textarea name="description" rows="4"></textarea></label><div class="grid"><label>Name der antragstellenden Person<input name="applicant" autocomplete="name" required></label><label>Dienstgrad / Amtsbezeichnung<input name="rank"></label><label>Dienstliche E-Mail<input name="email" type="email" autocomplete="email"></label><label>Telefon<input name="phone" type="tel" autocomplete="tel"></label></div><div class="grid"><label>Aufbau (Min.)<input name="before" type="number" min="0" max="240" value="0"></label><label>Abbau (Min.)<input name="after" type="number" min="0" max="240" value="0"></label></div><button>Antrag senden</button></fieldset></form></section>
+<section id="buchung" hidden><h2>Raum buchen</h2><p id="capacity-booking-context" class="muted" hidden></p><form id="booking"><fieldset disabled><div class="grid"><label>Raum<select name="room" required></select></label><label>Beginn<input name="start" type="datetime-local" required></label><label>Ende<input name="end" data-bw-date-anchor="[name=start]" type="datetime-local" required></label></div><label>Bezeichnung<input name="title" required maxlength="120"></label><div class="grid"><label>Aufbau (Min.)<input name="before" type="number" min="0" max="240" value="0"></label><label>Abbau (Min.)<input name="after" type="number" min="0" max="240" value="0"></label></div><div class="toolbar"><button>Raum buchen</button><label>Wöchentliche Serie <input name="weeks" type="number" min="2" max="26" placeholder="Anzahl Termine"></label><button type="button" id="series-preview">Serie prüfen</button></div></fieldset></form></section>
+<section id="verwaltung" hidden><h2>Raumpflege</h2>
+
+<div id="room-admin" hidden><div id="room-status" class="admin-tiles"></div></div></section>
+
+<dialog id="room-admin-dialog"><div class="section-head"><h2 id="room-admin-title">Raum pflegen</h2><form method="dialog"><button aria-label="Schließen">✕</button></form></div><output id="room-admin-output"></output>
+<form id="manage"><fieldset disabled><label hidden>Raum<select name="room" required></select></label><div class="grid"><label>Raumbezeichnung<input name="name" required></label><label>Raumnummer<input name="number"></label><label>Ressourcentyp<select name="type"></select></label><label>Sitzplätze<input name="seats" type="number" min="1" step="1"></label><label>Raumstatus<select name="available"><option value="Ja">Für Buchungen verfügbar</option><option value="Nein">Dauerhaft gesperrt</option></select></label></div>
+<label>Verknüpfte IT-Ausstattung<select name="devices" multiple size="5"></select></label><p id="room-device-status" role="status"></p><div class="equipment"><strong>Ausstattung</strong><div id="equipment-options"></div></div><label>Bemerkungen<textarea name="notes" rows="3"></textarea></label><label>Mängel<textarea name="defects" rows="3"></textarea></label><button>Raumdaten speichern</button></fieldset></form>
+<hr><h3>Raum zeitweise sperren</h3><form id="room-block"><fieldset disabled><div class="grid"><label hidden>Raum<select name="room" required></select></label><label>Beginn<input name="start" type="date" required></label><label>Ende<input name="end" data-bw-date-anchor="[name=start]" type="date" required data-bw-date-default></label></div><button>Raum sperren</button></fieldset></form>
+<div id="room-blocks"></div><div id="room-swap-preview"></div></dialog>
+<section id="kapazitaet" hidden><h2>Kapazitätsprüfung</h2>
+<form id="capacity"><fieldset disabled>
+<label>Prüfung<select name="mode"><option value="range">Freie Räume im Zeitraum</option><option value="project">Freie Räume für ein Vorhaben</option><option value="room">Freie Zeitfenster für einen Raum</option></select></label>
+<label id="project-field" hidden>Vorhaben<select name="project"></select></label>
+<label id="room-field" hidden>Raum<select name="room"></select></label>
+<div class="grid" id="capacity-dates" data-bw-date-scope><label>Beginn<input name="start" type="date"></label><label>Ende (optional)<input name="end" data-bw-date-anchor="[name=start]" type="date"></label></div>
+<div class="grid" id="room-criteria"><label>Mindestens Sitzplätze<input name="minSeats" type="number" min="1" step="1"></label><label>Benötigte Technik<input name="equipment" placeholder="z. B. Beamer, Videokonferenz"></label></div><button>Verfügbarkeit prüfen</button></fieldset></form>
+<div id="capacity-result" aria-live="polite"></div></section>
+</main><div id="room-print" hidden></div>
+<dialog id="room-day-dialog"><div class="section-head"><h2 id="room-day-title"></h2><form method="dialog"><button aria-label="Schließen">✕</button></form></div><div id="room-day-content"></div></dialog>
+<dialog id="room-action-dialog"><div class="section-head"><h2 id="room-action-title"></h2><form method="dialog"><button aria-label="Schließen">✕</button></form></div><div id="room-action-content"></div></dialog>
+<style>html[data-bw-access-pending] body>*:not(#bw-access-notice){display:none!important}</style><script src="seatable-sdk-1.0.2.js"></script><script src="raumbuchungen-v41-access-config-paket62.js"></script><script src="account-label-v34.js"></script><script src="bw-role-resolution-v74.js"></script><script src="raumbuchungen-v41-access-ladekarte-paket62-v74.js"></script>
+<dialog id="bw-feedback-dialog" aria-labelledby="bw-feedback-heading">
+<div class="bw-feedback-head"><h2 id="bw-feedback-heading">Feedback geben</h2><button type="button" id="bw-feedback-close" aria-label="Schließen">×</button></div>
+<form id="bw-feedback-form">
+<label>Art <select name="type" required><option>Fehler</option><option>Verbesserung</option><option selected>Feedback</option></select></label>
+<label>Name <input name="name" autocomplete="name" required maxlength="120"></label>
+<details class="bw-feedback-settings">
+<summary>Erweiterte Einstellungen</summary>
+<div class="bw-feedback-context">
+<label>Ansicht<select name="feedbackView"><option value="">Keine Angabe</option><option>Startseite</option><option>Monatsplan</option><option>Raumanfragen</option><option>Raum buchen</option><option>Direkt buchen</option><option>Kapazitätsprüfung</option><option>Raumpflege</option></select></label>
+<label>Funktion<select name="feedbackFunction"><option value="">Keine Angabe</option><option>Raumbuchung beantragen</option><option>Raumbuchung bearbeiten</option><option>Raumbuchung stornieren</option><option>Raum direkt buchen</option><option>Verfügbarkeit prüfen</option><option>Raum pflegen</option><option>Raum zeitweise sperren</option><option>IT-Geräte zuordnen</option></select></label>
+</div>
+</details>
+<label for="bw-feedback-message">Beschreibung</label>
+<div class="bw-feedback-format" aria-label="Textformatierung"><button type="button" data-format="**">Fett</button><button type="button" data-format="*">Kursiv</button><button type="button" data-format="liste">Liste</button></div>
+<textarea id="bw-feedback-message" name="message" rows="8" maxlength="16000" required></textarea>
+<label>Screenshot, optional <input name="screenshot" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<button type="submit">Feedback senden</button>
+<p id="bw-feedback-result" role="status"></p>
+</form>
+</dialog><script src="bw-feedback-v43.js"></script><script src="bw-links-v1.js"></script>
+<script defer src="basis-release-header.js"></script>
+</html>

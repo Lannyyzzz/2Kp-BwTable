@@ -1,0 +1,8 @@
+.review-person { padding-bottom: 16px; margin-bottom: 16px; border-bottom: 1px solid #c8ccbc; }
+.review-person :is(h3,p) { margin-top: .5rem; }
+.review-person-matches { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .5rem; }
+.review-person-matches button[data-active="true"] { outline: 2px solid #3e5936; outline-offset: 2px; }
+.review-person-results { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr)); gap:.65rem; }
+.review-person-results article { border:1px solid #c8ccbc; border-radius:.6rem; padding:.7rem; }
+.review-person-results :is(h4,h5,p,ul) { margin:.25rem 0; overflow-wrap:anywhere; }
+.review-person-results ul { padding-inline-start:1.3rem; }

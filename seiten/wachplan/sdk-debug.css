@@ -1,0 +1,8 @@
+.bw-sdk-debug{position:relative;display:inline-block;margin:4px 8px;z-index:20;color:#263222;font:14px system-ui,sans-serif}
+.bw-sdk-debug summary{cursor:pointer;background:#e4ebdb;border:1px solid #aeb9a3;border-radius:6px;padding:5px 9px;white-space:nowrap}
+.bw-sdk-debug .bw-debug-box{position:fixed;top:max(86px,10vh);right:12px;width:min(550px,calc(100vw - 24px));max-height:75vh;overflow:auto;background:#fcfcf7;padding:12px;border:1px solid #aab79e;border-radius:8px;box-shadow:0 10px 24px #0003}
+.bw-sdk-debug pre{overflow:auto;max-height:52vh;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0;color:#263222;font:12px ui-monospace,monospace}
+.bw-sdk-debug output{display:block;color:#43533b}.bw-sdk-debug button{font:inherit}
+
+#bw-sdk-debug[hidden],#bw-current-user[hidden]{display:none!important}
+body:not([data-bw-diagnostics=allowed]) :is(#sdk-panel,#presence-self-debug,#curriculum-link-mode,details:has(#debug-option)){display:none!important}

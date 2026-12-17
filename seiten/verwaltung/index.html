@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="de" data-bw-access-pending>
+<meta charset="utf-8">
+<script src="bw-native-date-picker.js" defer></script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="bw-date-anchor-paket62.css">
+<script src="bw-date-anchor-paket62.js"></script>
+<link rel="stylesheet" href="bw-kalenderwoche-v1.css">
+<script src="bw-kalenderwoche-v1.js"></script>
+<title>Verwaltung</title><link rel="stylesheet" href="basis-rollenvorschau.css"><link rel="stylesheet" href="basis-diagnose.css"><script src="basis-diagnose-15.js"></script>
+<link rel="stylesheet" href="style.v32-paket64.css">
+<link rel="stylesheet" href="bw-access-screen-v1.css">
+<link rel="stylesheet" href="bw-kopfzeile-v72.css">
+<link rel="stylesheet" href="verwaltung-personenauswertung-v59.css">
+<div id="bw-access-notice" bw-access-state="loading">
+  <div class="bw-access-card" role="status" aria-atomic="true">
+    <img src="wappen.png" width="343" height="420" alt="" fetchpriority="high">
+    <h2 id="bw-access-title">Zugriff wird geprüft …</h2>
+    <p id="bw-access-detail" hidden></p>
+  </div>
+</div>
+<script src="bw-anfrage-personenkreise-v1.js"></script>
+<script src="bw-access-screen-v1.js"></script>
+<header class="bw-unified-header">
+  <div class="bw-header-inner">
+    <div class="bw-header-identity">
+      <div class="bw-header-mark"><img src="wappen.png" alt=""></div>
+      <div>
+        <p class="bw-brand"><span class="bw-brand-name" tabindex="0" aria-describedby="bw-brand-tooltip">BASIS</span><span class="bw-brand-tooltip" id="bw-brand-tooltip" role="tooltip">BASIS – Buchungs-, Ausbildungs-, Stammdaten- und Informationssystem</span> – Personal- und Ausbildungsübersicht 2. Kompanie</p>
+        <div class="bw-header-title-line"><h1>Verwaltung</h1><small class="bw-header-version" title="Paketversion" hidden>V17</small></div>
+        <div class="bw-header-account"><small id="bw-current-user" hidden role="status"></small><span class="bw-header-account-placeholder">Konto: Wird ermittelt<br>Rollen: —</span></div>
+      </div>
+    </div>
+    <div class="bw-header-actions" role="group" aria-label="Seitenaktionen">
+      <button type="button" class="bw-header-action bw-start-button" data-home="#bw-access-tab" data-bw-link="Startseite">Startseite</button><script src="bw-start-v53.js"></script>
+      <button class="bw-header-action" id="refresh" type="button">Aktualisieren</button>
+      <button class="bw-header-action" type="button" id="bw-feedback-open" data-page="Verwaltung">Feedback</button>
+    </div>
+    <div class="bw-header-extras"><label for="functions-mode">Funktionsvergabe <select id="functions-mode"><option value="neu">Funktionsliste</option><option value="alt">Kommaliste</option><option value="gefuehrt">Nach Unterseite</option></select></label><button id="catalog" type="button">Funktionskatalog</button><button id="handbuch" type="button" aria-haspopup="dialog">Handbuch</button></div>
+  </div>
+</header><style>#bw-current-user {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+#bw-current-user[hidden] { display: none !important; }
+</style><link rel="stylesheet" href="bw-feedback-v44.css">
+<link rel="stylesheet" href="verwaltung-zuordnungen-v43.css"><nav id="bw-admin-tabs" aria-label="Seitennavigation"><button type="button" id="bw-access-tab" aria-current="page">Zugriffsmatrix</button><button type="button" id="bw-review-tab" hidden>Auswertung</button><button type="button" id="bw-feedback-tab">Feedback-Eingang</button><button type="button" id="bw-todo-tab">To-do</button><button type="button" id="bw-trainers-tab" hidden>Ausbilder zuordnen</button><button type="button" id="bw-affiliation-tab" hidden>Zugehörigkeit zuordnen</button><button type="button" id="bw-delete-tab" hidden>Datensätze löschen</button><button type="button" id="bw-diagnose-tab" hidden>Systemdiagnose</button></nav><main><section id="bw-diagnose-panel" class="card" hidden></section><div id="bw-access-panel" hidden>
+<p id="status" role="status">V54 · Verbindung zu BwTable wird hergestellt …</p>
+<section class="card" aria-labelledby="assignment">
+<h2 id="assignment">Person und Seite</h2>
+<div class="columns">
+<div><label for="search">Person aus 2Kp Personal</label><input id="search" type="search" autocomplete="off" placeholder="Name eingeben"><div id="matches"></div><strong id="person"></strong></div>
+<div><label for="page">Seite</label><select id="page" disabled></select><p id="entry"></p><div class="columns"><div><strong>Dienstgradgruppe</strong><p id="current-rank"></p></div><div><strong>Teileinheit</strong><p id="unit-readonly">—</p><strong>Zugführer</strong><p id="leader" aria-live="polite">—</p></div></div></div>
+</div></section>
+<section class="card" id="editor" hidden>
+<h2>Rollen und Rechte</h2><details><summary>Wirksame Freigaben dieser Person</summary><div id="effective-permissions"></div></details>
+<div class="assignment-lists"><section><h3>Rollen</h3><p>Rollen sind die Grundfreigabe. Die Funktionen aller ausgewählten Rollen werden zusammengeführt.</p><div id="roles"></div></section>
+<section><h3>Zusatzrechte</h3><p>Ergänzen die Rollen um weitere Funktionen.</p><div id="rights"></div></section></div>
+<div class="actions"><button id="save">Speichern</button><button id="reset">Verwerfen</button></div>
+</section>
+<section class="card"><h2>Wertevorrat</h2><div class="actions"><button id="new-role" disabled>Neue Rolle anlegen</button><button id="new-right" disabled>Neues Recht anlegen</button></div></section>
+<section class="card"><h2>Funktionen je Rolle und Recht</h2>
+<label for="definition">Seite, Rolle oder Recht</label><select id="definition"></select><p id="definition-empty"></p><p id="definition-description"></p>
+<div id="function-title-panel" hidden><label>Angezeigter Seitentitel für Abfrage-Assistent
+<input id="function-page-title" type="text" maxlength="100" placeholder="Abfrage-Assistent"></label>
+<p id="function-title-hint" class="review-note"></p></div>
+<label for="function-search" id="function-search-label">Funktionen filtern<input id="function-search" type="search" placeholder="Kennung oder Wirkung"></label><div id="functions-text" hidden><label for="functions">Funktionskennungen</label><input id="functions" placeholder="seite, kalender, anfragen" disabled></div><div id="function-checkboxes" class="permission-choices"></div><div id="function-guided" class="guided-permissions" hidden>
+<div class="columns"><label>Unterseite<select id="function-guided-area"></select></label>
+<label>Funktion<select id="function-guided-function"></select></label></div>
+<p id="function-guided-note" class="guided-note"></p>
+<div id="function-guided-choice" class="guided-table"></div>
+<section id="function-guided-context-panel" hidden><h3>Für wen oder welche Daten?</h3>
+<div id="function-guided-context" class="guided-table"></div></section>
+</div><p id="function-diff" role="status"></p>
+<button id="save-functions" disabled>Funktionen speichern</button></section>
+</div>
+<section id="bw-review-panel" class="card" hidden aria-labelledby="review-heading">
+<h2 id="review-heading">Auswertung der Freigaben</h2>
+<p class="review-note">Die Auswertung zeigt den Stand in Rechte_Rollen. Personen erhalten die Funktionen ihrer Rollen. Zugewiesene Zusatzrechte erweitern diese Freigaben. Die Tabellenfreigaben in BwTable gelten zusätzlich.</p>
+<section class="review-person" aria-labelledby="review-person-heading">
+<h3 id="review-person-heading">Auswertung pro Person</h3>
+<label for="review-person-search">Person suchen</label>
+<input id="review-person-search" type="search" autocomplete="off" placeholder="Name eingeben" aria-describedby="review-person-hint" aria-controls="review-person-matches">
+<p id="review-person-hint" class="review-note">Tab oder Enter übernimmt den markierten Vorschlag.</p>
+<div id="review-person-matches" class="review-person-matches" hidden></div>
+<p id="review-person-summary" role="status"></p>
+<div id="review-person-results" class="review-person-results"></div>
+</section>
+<h3>Auswertung pro Rolle oder Recht</h3>
+<label for="review-definition">Rolle oder Recht</label><select id="review-definition" disabled></select>
+<p id="review-summary" role="status"></p><div id="review-results"></div>
+</section>
+<section id="bw-feedback-inbox"  hidden><div class="bw-feedback-head"><h2>Feedback-Eingang</h2><button type="button" data-feedback-reload>Aktualisieren</button></div><div class="feedback-filters">
+<fieldset><legend>Status anzeigen</legend><div data-feedback-status-filters></div></fieldset>
+<label>Art<select data-feedback-kind></select></label>
+<label>Seite<select data-feedback-page></select></label>
+<label>Suche<input type="search" data-feedback-search placeholder="Name oder Nachricht"></label>
+</div>
+<p data-feedback-count></p><p data-feedback-status role="status"></p><div data-feedback-list tabindex="0" aria-label="Feedbackmeldungen"></div></section>
+<section id="bw-todo-panel" class="card todo-panel" hidden aria-labelledby="todo-heading">
+<div class="bw-feedback-head"><h2 id="todo-heading">To-do</h2><button id="todo-refresh" type="button">Aktualisieren</button></div>
+<form id="todo-form" hidden>
+<label for="todo-title">Offener Punkt<input id="todo-title" type="text" required maxlength="150"></label>
+<label for="todo-note">Notiz <small>(optional)</small><textarea id="todo-note" rows="1" maxlength="4000"></textarea></label>
+<button id="todo-add">Punkt hinzufügen</button>
+</form>
+<label for="todo-filter">Status anzeigen<select id="todo-filter"><option value="Neu">Neu</option><option value="Abgeschlossen">Abgeschlossen</option><option value="">Alle</option></select></label>
+<p id="todo-message" role="status"></p>
+<div class="todo-table-wrap" tabindex="0" aria-label="To-do-Tabelle"><table class="todo-table">
+<thead><tr><th scope="col">Offener Punkt</th><th scope="col">Notiz</th><th scope="col">Status</th><th scope="col" id="todo-actions-heading">Aktion</th></tr></thead>
+<tbody id="todo-rows"></tbody></table></div>
+<dialog id="todo-edit-dialog" aria-labelledby="todo-edit-heading">
+<form id="todo-edit-form">
+<h2 id="todo-edit-heading">Offenen Punkt bearbeiten</h2>
+<label for="todo-edit-title">Offener Punkt<input id="todo-edit-title" type="text" required maxlength="150" autofocus></label>
+<label for="todo-edit-note">Notiz <small>(optional)</small><textarea id="todo-edit-note" rows="4" maxlength="4000"></textarea></label>
+<p id="todo-edit-message" role="status"></p>
+<div class="actions"><button id="todo-edit-save" type="submit">Speichern</button><button id="todo-edit-cancel" type="button">Abbrechen</button></div>
+</form>
+</dialog>
+</section><section id="bw-trainers-panel" class="card" hidden><h2>Ausbilder zuordnen</h2></section>
+<section id="bw-affiliation-panel" class="card" hidden><h2>Zugehörigkeit zuordnen</h2></section>
+<section id="bw-delete-panel" class="card" hidden aria-labelledby="delete-heading">
+  <h2 id="delete-heading">Datensätze löschen</h2>
+  <p>ANW-Einträge im Zeitraum oder verbundene Planungsdatensätze auswählen. Die Vorschau zeigt die betroffenen Zeilen vor der endgültigen Löschung.</p>
+  <div class="columns">
+    <form id="delete-attendance">
+      <fieldset id="delete-attendance-controls">
+        <legend>Anwesenheit (ANW)</legend>
+        <label>Von <input type="date" id="delete-from" required></label>
+        <label>Bis <input type="date" id="delete-to" data-bw-date-anchor="#delete-from" required></label>
+        <button type="submit">ANW im Zeitraum prüfen</button>
+      </fieldset>
+    </form>
+    <form id="delete-planning">
+      <fieldset id="delete-planning-controls">
+        <legend>Buchungen, Feinplanung und Ausbildungen</legend>
+        <label>Tabelle <select id="delete-table"><option>Buchungen</option><option>Feinplanung</option><option>Ausbildungen</option></select></label>
+        <label>Datensatz suchen <input type="search" id="delete-search" autocomplete="off"></label>
+        <button type="button" id="delete-load">Datensätze laden</button>
+        <label>Datensatz <select id="delete-record" required disabled></select></label>
+        <button type="submit">Verknüpfungen prüfen</button>
+      </fieldset>
+    </form>
+  </div>
+  <form id="delete-person-form" hidden>
+    <fieldset>
+      <legend>Personen löschen</legend>
+      <button type="button" id="delete-person-load">Inaktive Personen laden</button>
+      <label>Person <select id="delete-person-picker" required disabled></select></label>
+      <button type="submit">Person prüfen</button>
+    </fieldset>
+    <p id="delete-person-status" role="status"></p>
+    <div id="delete-person-preview"></div>
+  </form>
+  <p id="delete-status" role="status"></p>
+  <div id="delete-preview"></div>
+</section>
+</main>
+<dialog id="option-dialog"><form id="option-form"><h2 id="option-title"></h2><label for="option-name">Bezeichnung</label><input id="option-name" required maxlength="80"><label for="option-page">Seite</label><select id="option-page" required></select><input id="option-functions" aria-label="Funktionskennungen" placeholder="seite, kalender, anfragen"><div id="option-checkboxes" class="permission-choices"></div><div id="option-guided" class="guided-permissions" hidden>
+<div class="columns"><label>Unterseite<select id="option-guided-area"></select></label>
+<label>Funktion<select id="option-guided-function"></select></label></div>
+<p id="option-guided-note" class="guided-note"></p>
+<div id="option-guided-choice" class="guided-table"></div>
+<section id="option-guided-context-panel" hidden><h3>Für wen oder welche Daten?</h3>
+<div id="option-guided-context" class="guided-table"></div></section>
+</div><p id="option-status" role="status"></p><div class="actions"><button id="option-save">Anlegen</button><button id="option-close" type="button">Schließen</button></div></form></dialog>
+<dialog id="handbuch-dialog" aria-labelledby="handbuch-titel">
+  <h2 id="handbuch-titel">Handbuch</h2>
+  <div class="catalog-toolbar">
+    <a href="BwTable-Handbuch.pdf" target="_blank" rel="noopener">PDF im Browser öffnen</a>
+    <a href="BwTable-Handbuch.pdf" download>PDF herunterladen</a>
+    <form method="dialog"><button>Schließen</button></form>
+  </div>
+</dialog>
+<script src="handbuch-release-v4.js" defer></script>
+<dialog id="catalog-dialog" aria-labelledby="catalog-heading">
+<div class="catalog-toolbar"><h2 id="catalog-heading">Funktionskatalog</h2><form method="dialog"><button>Schließen</button></form></div>
+<div class="columns"><label>Rolle oder Recht bearbeiten<select id="catalog-definition"></select></label>
+<label>Seite auswählen<select id="catalog-page"></select></label>
+<label>Funktionen filtern<input id="catalog-search" type="search" placeholder="Name, Ansicht, Kennung oder Stichwort"></label></div>
+<div id="catalog-title-panel" hidden><label>Angezeigter Seitentitel für Abfrage-Assistent
+<input id="catalog-page-title" type="text" maxlength="100" placeholder="Abfrage-Assistent"></label>
+<p id="catalog-title-hint" class="review-note"></p></div>
+<p id="catalog-status" role="status"></p><div id="catalog-contents"></div>
+<div class="catalog-footer"><button id="catalog-save" type="button" disabled>Funktionen speichern</button></div>
+</dialog><script src="seatable-sdk-1.0.2.v18.js"></script><script src="schema.v18-paket63.js"></script><script src="matrix-katalog-inhalte-v8-aufgaben-gruppenfreigabe-release-v7.js"></script><script src="matrix-feature-codes-basis-v9-v10.js"></script><script src="./training-filter-schema-v29.js"></script>
+<script src="account-label-v34.js"></script>
+<script src="bw-page-title-v1.js"></script>
+<dialog id="bw-feedback-dialog" aria-labelledby="bw-feedback-heading">
+<div class="bw-feedback-head"><h2 id="bw-feedback-heading">Feedback geben</h2><button type="button" id="bw-feedback-close" aria-label="Schließen">×</button></div>
+<form id="bw-feedback-form">
+<label>Art <select name="type" required><option>Fehler</option><option>Verbesserung</option><option selected>Feedback</option></select></label>
+<label>Name <input name="name" autocomplete="name" required maxlength="120"></label>
+<details class="bw-feedback-settings">
+<summary>Erweiterte Einstellungen</summary>
+<div class="bw-feedback-context">
+<label>Ansicht<select name="feedbackView"><option value="">Keine Angabe</option><option>Zugriffsmatrix</option><option>Auswertung</option><option>Feedback-Eingang</option><option>To-do</option><option>Ausbilder zuordnen</option><option>Zugehörigkeit zuordnen</option><option>Datensätze löschen</option></select></label>
+<label>Funktion<select name="feedbackFunction"><option value="">Keine Angabe</option><option>Rollen und Rechte zuweisen</option><option>Funktionen je Rolle und Recht bearbeiten</option><option>Funktionskatalog öffnen</option><option>Feedback filtern</option><option>Feedbackstatus ändern</option><option>Offenen Punkt bearbeiten</option><option>Ausbilder zuordnen</option><option>Zugehörigkeit zuordnen</option></select></label>
+</div>
+</details>
+<label for="bw-feedback-message">Beschreibung</label>
+<div class="bw-feedback-format" aria-label="Textformatierung"><button type="button" data-format="**">Fett</button><button type="button" data-format="*">Kursiv</button><button type="button" data-format="liste">Liste</button></div>
+<textarea id="bw-feedback-message" name="message" rows="8" maxlength="16000" required></textarea>
+<label>Screenshot, optional <input name="screenshot" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<button type="submit">Feedback senden</button>
+<p id="bw-feedback-result" role="status"></p>
+</form>
+</dialog><style>html[data-bw-access-pending] body>*:not(#bw-access-notice){display:none!important}</style>
+<script src="verwaltung-access-config-jahresvorhaben-v3-release-v7.js"></script><script src="bw-role-resolution-v74.js"></script><script src="verwaltung-v43-access-ladekarte-paket-ktf53-v74-gruppenfreigabe.js"></script><script src="bw-links-v1.js"></script>
+<script defer src="basis-release-header.js"></script>
+</html>

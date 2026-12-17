@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="de" data-ktf-package="V18" data-bw-access-pending><head>
+<meta name="author" content="Hauptbootsmann Henrik Bottner">
+<meta name="creator" content="Hauptbootsmann Henrik Bottner">
+<meta charset="utf-8"><script src="bw-native-date-picker.js" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KTF</title><link rel="stylesheet" href="basis-rollenvorschau.css"><link rel="stylesheet" href="basis-diagnose.css"><script src="basis-diagnose-8.js"></script><link rel="stylesheet" href="bw-access-screen-v1.css">
+<link rel="stylesheet" href="ktf-v14.css">
+<link rel="stylesheet" href="bw-feedback-v19.css">
+  <link rel="stylesheet" href="bw-kopfzeile-v72.css">
+</head><body>
+<div id="bw-access-notice" bw-access-state="loading">
+  <div class="bw-access-card" role="status"><img src="wappen.png" alt=""><h2 id="bw-access-title">Zugriff wird geprüft …</h2><p id="bw-access-detail" hidden></p></div>
+</div>
+<header class="bw-unified-header ktf-header">
+  <div class="bw-header-inner">
+    <div class="bw-header-identity">
+      <div class="bw-header-mark"><img src="wappen.png" alt=""></div>
+      <div>
+        <p class="bw-brand"><span class="bw-brand-name" tabindex="0" aria-describedby="bw-brand-tooltip">BASIS</span><span class="bw-brand-tooltip" id="bw-brand-tooltip" role="tooltip">BASIS – Buchungs-, Ausbildungs-, Stammdaten- und Informationssystem</span> – Personal- und Ausbildungsübersicht 2. Kompanie</p>
+        <div class="bw-header-title-line"><h1>KTF</h1><small class="bw-header-version" title="Paketversion" hidden>V5</small></div>
+        <div class="bw-header-account"><small id="bw-current-user" hidden role="status"></small><span class="bw-header-account-placeholder">Konto: Wird ermittelt<br>Rollen: —</span></div>
+      </div>
+    </div>
+    <div class="bw-header-actions" role="group" aria-label="Seitenaktionen">
+      <button class="bw-header-action" id="ktf-home" type="button" data-bw-link="Startseite">Startseite</button>
+      <button class="bw-header-action" id="ktf-refresh" type="button">Aktualisieren</button>
+      <button class="bw-header-action" type="button" id="bw-feedback-open" data-page="KTF">Feedback</button>
+    </div>
+    
+  </div>
+</header>
+<nav class="ktf-nav ktf-primary-nav" aria-label="KTF-Bereiche">
+  <button type="button" data-section="Persönliche Ansicht">Persönliche Ansicht</button>
+  <button type="button" data-section="Stammdaten">Stammdaten</button>
+  <button type="button" data-section="IGF" aria-current="page">IGF</button>
+  <button type="button" data-section="MatBew">MatBew</button>
+  <button type="button" data-section="Abzeichen">Abzeichen</button>
+</nav>
+<main>
+  <div class="ktf-toolbar">
+    
+    <output id="ktf-status" role="status"></output>
+  </div>
+  <div id="ktf-content" hidden>
+    <section id="ktf-badges" class="ktf-flow" aria-label="Abzeichen" hidden>
+      <section class="ktf-card">
+        <h2>Abzeichen einer Person</h2>
+        <div class="ktf-toolbar"><label>Person suchen <input id="ktf-badge-search" type="search" autocomplete="off"></label></div>
+        <div id="ktf-badge-matches" class="ktf-chips" aria-label="Suchergebnisse"></div>
+        <form id="ktf-badge-form">
+          <div id="ktf-badge-person"></div>
+          <button type="submit" id="ktf-badge-save" disabled>Änderungen speichern</button>
+          <button type="button" id="ktf-badge-discard" hidden>Eingaben verwerfen</button>
+          <output id="ktf-badge-status" role="status"></output>
+        </form>
+      </section>
+      <section class="ktf-card">
+        <h2>Höhere Stufe prüfen</h2>
+        <div id="ktf-badge-report" class="ktf-overflow"></div>
+      </section>
+    </section>
+    <nav id="ktf-modes" class="ktf-nav ktf-modes" aria-label="KTF-Ansichten">
+      <button type="button" data-mode="igf-home">Startseite</button>
+      <button type="button" data-mode="edit">Sammelpflege</button>
+      <button type="button" data-mode="tables">Tabellenansichten</button>
+      <button type="button" data-mode="person">Detailansicht</button>
+      <button type="button" data-mode="personal-care" hidden>Persönliche Pflege</button>
+    </nav>
+    <section id="ktf-igf-home" aria-label="IGF-Startseite" hidden>
+      <div class="ktf-toolbar">
+        <label>Einheit <select id="ktf-igf-unit"><option value="company">2. Kompanie</option><option value="all">Alle freigegebenen</option></select></label>
+      </div>
+      <div id="ktf-igf-status-grid" class="ktf-igf-status-grid"></div>
+    </section>
+    <section id="ktf-edit" aria-label="Sammelpflege" hidden>
+      <div class="ktf-flow">
+        <section class="ktf-card">
+          <div class="ktf-selection-heading"><h2>Personen auswählen</h2><button id="ktf-reset-selection" type="button">Filter zurücksetzen</button></div>
+          <label for="ktf-search">Person suchen</label>
+          <input id="ktf-search" type="search" autocomplete="off" aria-describedby="ktf-search-hint">
+          <p id="ktf-search-hint" class="ktf-meta" role="status"></p>
+          <div id="ktf-matches" class="ktf-chips" aria-label="Suchergebnisse"></div>
+          <ul id="ktf-selected" class="ktf-chips" aria-label="Ausgewählte Personen"></ul>
+        </section>
+        <section class="ktf-card">
+          <h2>Thema auswählen</h2>
+          <div id="ktf-topics" class="ktf-chips" aria-label="Verfügbare Themen"></div>
+          <div id="ktf-drop" class="ktf-drop">
+            <p>Ein Thema hierher ziehen oder antippen</p>
+            <ul id="ktf-chosen" class="ktf-chips" aria-label="Ausgewähltes Thema"></ul>
+          </div>
+        </section>
+      </div>
+      <form id="ktf-form" class="ktf-card">
+        <fieldset id="ktf-inputs">
+          <legend>Eintragungen</legend>
+          <div id="ktf-entries"></div>
+          <button type="submit" id="ktf-save" hidden>Änderungen speichern</button>
+          <button type="button" id="ktf-discard" hidden>Eingaben verwerfen</button>
+        </fieldset>
+        <output id="ktf-save-status" role="status"></output>
+      </form>
+    </section>
+    <section id="ktf-tables" class="ktf-card" aria-label="Tabellenansichten" hidden>
+      <div class="ktf-toolbar">
+        <label>Thema <select id="ktf-table-topic"></select></label>
+        <label id="ktf-unit-filter">Einheit <select id="ktf-unit"><option value="company">2. Kompanie</option><option value="all">Alle freigegebenen</option></select></label>
+        <label>Person filtern <input id="ktf-table-search" type="search" autocomplete="off"></label>
+        <div class="ktf-table-top-actions">
+          <button type="submit" form="ktf-table-form" id="ktf-table-save-top" hidden>Änderungen speichern</button>
+          <button type="button" id="ktf-table-discard-top" hidden>Eingaben verwerfen</button>
+        </div>
+      </div>
+      <form id="ktf-table-form">
+        <div id="ktf-table-result"></div>
+        <div class="ktf-toolbar"><button type="submit" id="ktf-table-save" hidden>Änderungen speichern</button><button type="button" id="ktf-table-discard" hidden>Eingaben verwerfen</button></div>
+        <output id="ktf-table-status" role="status"></output>
+      </form>
+    </section>
+    <section id="ktf-person" class="ktf-card" aria-label="Detailansicht" hidden>
+      <div class="ktf-toolbar">
+        <label>Person <select id="ktf-profile-person"></select></label>
+        <label id="ktf-profile-choice">Umfang <select id="ktf-profile-mode"><option value="standard">Normal</option><option value="extended">Erweitert</option></select></label>
+      </div>
+      <div id="ktf-profile"></div>
+    </section>
+    <section id="ktf-own" aria-label="Persönliche Ansicht" hidden>
+      <div id="ktf-own-overview"></div>
+    </section>
+    <section id="ktf-personal-care" class="ktf-card" aria-labelledby="ktf-care-heading" hidden>
+      <h2 id="ktf-care-heading">Persönliche Pflege</h2>
+      <form id="ktf-care-form">
+        <div id="ktf-care-cards" class="ktf-flow"></div>
+        <button type="submit" id="ktf-care-save" disabled>Änderungen gemeinsam speichern</button>
+        <button type="button" id="ktf-care-discard" hidden>Eingaben verwerfen</button>
+        <output id="ktf-care-status" role="status"></output>
+      </form>
+    </section>
+  </div>
+</main>
+<dialog id="ktf-cell-dialog" aria-labelledby="ktf-cell-title">
+  <h2 id="ktf-cell-title"></h2>
+  <div id="ktf-cell-body"></div>
+  <form method="dialog"><button>Schließen</button></form>
+</dialog>
+<script src="bw-access-screen-v1.js"></script>
+<script src="seatable-sdk-1.0.2.js"></script>
+<script src="account-label-v34.js"></script>
+<script src="bw-role-resolution-v74.js"></script>
+<script src="ktf-config-v16-release-v3.js"></script>
+<script src="ktf-access-v16.js"></script>
+<dialog id="bw-feedback-dialog" aria-labelledby="bw-feedback-heading">
+<div class="bw-feedback-head"><h2 id="bw-feedback-heading">Feedback geben</h2><button type="button" id="bw-feedback-close" aria-label="Schließen">×</button></div>
+<form id="bw-feedback-form">
+<label>Art <select name="type" required><option>Fehler</option><option>Verbesserung</option><option selected>Feedback</option></select></label>
+<label>Name <input name="name" autocomplete="name" required maxlength="120"></label>
+<details class="bw-feedback-settings">
+<summary>Erweiterte Einstellungen</summary>
+<div class="bw-feedback-context">
+<label>Ansicht<select name="feedbackView"><option value="">Keine Angabe</option><option>Stammdaten</option><option>IGF</option><option>IGF-Startseite</option><option>MatBew</option><option>Abzeichen</option><option>Sammelpflege</option><option>Tabellenansichten</option><option>Persönliche Ansicht</option><option>Detailansicht</option><option>Persönliche Pflege</option><option>Personal und Kontakt</option></select></label>
+<label>Funktion<select name="feedbackFunction"><option value="">Keine Angabe</option><option>Personen auswählen</option><option>Themen per Drag-and-drop auswählen</option><option>Daten pflegen</option><option>Fachtabelle anzeigen</option><option>Persönliche Daten anzeigen</option></select></label>
+</div>
+</details>
+<label for="bw-feedback-message">Beschreibung</label>
+<div class="bw-feedback-format" aria-label="Textformatierung"><button type="button" data-format="**">Fett</button><button type="button" data-format="*">Kursiv</button><button type="button" data-format="liste">Liste</button></div>
+<textarea id="bw-feedback-message" name="message" rows="8" maxlength="16000" required></textarea>
+<label>Screenshot, optional <input name="screenshot" type="file" accept="image/png,image/jpeg,image/webp,image/gif"></label>
+<button type="submit">Feedback senden</button>
+<p id="bw-feedback-result" role="status"></p>
+</form>
+</dialog>
+<script src="bw-feedback-v43.js"></script>
+<script src="bw-links-v1.js"></script>
+</body><script defer src="basis-release-header.js"></script>
+</html>
