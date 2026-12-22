@@ -3,8 +3,8 @@
   const {sdk, has} = window.bwAccess;
   const $ = id => document.getElementById(id);
   const el = (tag, text) => Object.assign(document.createElement(tag), text == null ? {} : {textContent:text});
-  const tabs=['start','vorhaben','listen'].filter(k=>has('jv-'+k));
-  for(const key of ['start','vorhaben','listen'])$(key).hidden=!tabs.includes(key);
+  const tabs=['vorhaben','listen','start'].filter(k=>has('jv-'+k));
+  for(const key of ['vorhaben','listen','start'])$(key).hidden=!tabs.includes(key);
   const own=id=>!!id && id===bwAccess.personId && !bwAccess.guest && has('jv-eigene-angaben');
   const readable = has('jahresvorhaben-oeffentlich');
   const internal = has('jahresvorhaben-intern');
@@ -149,7 +149,7 @@
       linked:lookup(['Anzeigename (öffentlich)','Name (öffentlich)'])||nameText(label)
     };
   }
-  function openPersonDetails(fields, title, headers, row, personId, pendingChange) {
+  function openPersonDetails(fields, title, headers, row, personId, pendingChange, project) {
     const self=own(personId)&&links(row,'Name').length===1;
     if(publicView&&!self)return;
     if(self&&!detailsWrite)headers=['Verpflegung','Anreise'];
@@ -160,15 +160,21 @@
     message.textContent='';
     const editable=(detailsWrite||self)&&row?._id&&!pendingChange;
     const inputs=new Map();
-    for(const name of new Set([...headers,'Kommentar'])){
+    const datesEnabled=detailsWrite&&hasPeriods();
+    const bounds=period(project);
+    const detailValue=(r,name)=>periodFields.includes(name)?period(project,r)[periodFields.indexOf(name)]:display(r,rosterTable,name);
+    const names=datesEnabled?[...headers.filter(n=>n!=='Zeitraum'),...periodFields]:headers;
+    for(const name of new Set([...names,'Kommentar'])){
       const card=el('div'), label=el('dt',name), body=el('dd');
-      const current=display(row,rosterTable,name), col=column(rosterTable,name);
+      const current=detailValue(row,name), col=column(rosterTable,name);
       const choices=options(rosterTable,name);
-      const editableField=editable&&((name==='Kommentar'&&['text','long-text'].includes(col?.type))||
+      const isDate=datesEnabled&&periodFields.includes(name);
+      const editableField=editable&&(isDate||(name==='Kommentar'&&['text','long-text'].includes(col?.type))||
         (['Verpflegung','Anreise'].includes(name)&&col?.type==='single-select'&&choices.length));
       if(name==='Kommentar')card.className='roster-person-comment';
       if(editableField){
-        const input=name==='Kommentar'?el('textarea'):selector([['','–'],...choices.map(option=>[option.name,option.name])],current);
+        const input=isDate?el('input'):name==='Kommentar'?el('textarea'):selector([['','–'],...choices.map(option=>[option.name,option.name])],current);
+        if(isDate){input.type='date';input.min=bounds[0];input.max=bounds[1];input.required=true;}
         input.id='roster-edit-'+inputs.size;
         input.value=current;
         if(name==='Kommentar'){input.rows=3;input.placeholder='Kommentar eingeben';}
@@ -188,11 +194,33 @@
       save.disabled=true;
       for(const {input} of inputs.values())input.disabled=true;
       try{
-        const latest=(await read(rosterTable)).find(entry=>entry._id===row._id);
+        const refreshed=await read(rosterTable);
+        const latest=refreshed.find(entry=>entry._id===row._id);
         if(!latest||(!detailsWrite && (!own(personId)||links(latest,'Name').length!==1))||!links(latest,'Name').includes(personId))throw Error('Die Besetzung hat sich geändert. Bitte öffne die Kachel erneut.');
         for(const [name,{input,before}] of changes){
-          const current=display(latest,rosterTable,name);
+          const current=detailValue(latest,name);
           if(current!==before&&current!==input.value)throw Error('„'+name+'“ wurde inzwischen geändert. Bitte öffne die Kachel erneut.');
+        }
+        if(changes.some(([name])=>periodFields.includes(name))){
+          if(!datesEnabled||!['Anzeige','Teilnahme'].some(n=>links(latest,n).includes(project._id)))
+            throw Error('Zuordnung geändert. Bitte öffne die Person erneut.');
+          const dates=periodFields.map(n=>inputs.get(n).input.value);
+          if(periodFields.some(n=>detailValue(latest,n)!==inputs.get(n).before))
+            throw Error('Die Besetzungsdaten wurden inzwischen geändert. Bitte öffne die Person erneut.');
+          const freshProject=(await read(projectsTable)).find(r=>r._id===project._id);
+          if(!freshProject||period(freshProject).some((d,i)=>d!==bounds[i]))throw Error('Das Vorhaben wurde geändert. Bitte aktualisieren.');
+          if(!dates[0]||!dates[1]||dates[0]>dates[1])throw Error('Besetzung bis darf nicht vor Besetzung von liegen.');
+          if(dates[0]<bounds[0]||dates[1]>bounds[1])throw Error('Beide Daten müssen innerhalb des Vorhabens liegen.');
+          roster=refreshed;
+          const slot=slotRows(project,display(latest,rosterTable,'Bereich'),Number(value(latest,rosterTable,'LfdNr')),display(latest,rosterTable,'Art'));
+          const coverage=splitCoverage(bounds,slot.map(r=>({key:r._id,personId:links(r,'Name')[0],dates:r._id===latest._id?dates:period(project,r)})));
+          const warnings=[];
+          if(coverage?.overlaps.has(latest._id))warnings.push('Der Zeitraum überschneidet sich mit einer anderen Besetzung dieses Platzes.');
+          const checks=await loadPlanningTable(absenceTable);
+          absences=checks.rows;absenceIssue=checks.issue;
+          for(const hit of conflicts(project,latest,personId,dates))warnings.push(hit.label+' · '+displayRange(hit.dates));
+          if(absenceIssue)warnings.push('Abwesenheiten konnten nicht geprüft werden.');
+          if(warnings.length&&!window.confirm([...new Set(warnings)].join('\n')+'\nTrotzdem speichern?'))return;
         }
         const rowData=Object.fromEntries(changes.map(([key,{input}])=>[key,input.value||null]));
         checked(await sdk.updateRow({tableName:rosterTable,rowId:row._id,rowData}));
@@ -409,6 +437,7 @@
     return '';
   }
   const allCategories=()=>[...new Set([
+    ...(has('jv-zeitstrahl')&&has('jv-ausbildungsbalken')?['ARAA']:[]),
     ...options(projectsTable,'Kategorie').map(option=>option.name),
     ...projects.map(row=>display(row,projectsTable,'Kategorie')).filter(Boolean)
   ])];
@@ -452,7 +481,7 @@
       render();
     },'Vorhaben löschen');
   }
-  let projectSearch='', reverseStart=false, pendingOnly=false;
+  let projectSearch='', reverseStart=false;
   function needs(r){
     const groups=blocks(r);
     if(groups.length){
@@ -476,14 +505,40 @@
     const dialog=el('dialog');dialog.append(el('h2',projectName(r)),el('p',projectDetails(r)),button('Schließen',()=>dialog.close()));
     dialog.onclose=()=>dialog.remove();document.body.append(dialog);dialog.showModal();
   }
-  function drawTime(root,rows){
+  function bookingProjectId(r){
+    const notes=value(r,'Buchungen','Ergänzende Angaben')??r.M05N;
+    return String(notes?.text??notes??'').match(/\[Vorhaben-ID: ([^\]\r\n]+)\]\s*$/)?.[1]||'';
+  }
+  function activeBookings(){
+    if(!has('jv-zeitstrahl')||!has('jv-ausbildungsbalken'))return [];
+    return bookingSource.rows.map(r=>({...r,project:bookingProjectId(r),
+      Bezeichnung:display(r,'Buchungen','Ausbildungsbezeichnung')||'Ausbildung ohne Bezeichnung',
+      Beginn:datePart(value(r,'Buchungen','Beginn')),Ende:datePart(value(r,'Buchungen','Ende')||value(r,'Buchungen','Beginn')),
+      Status:display(r,'Buchungen','Status')
+    })).filter(r=>!/^stor?niert$/i.test(String(r.Status).trim())&&/^\d{4}-\d{2}-\d{2}$/.test(r.Beginn)&&r.Ende>=r.Beginn&&Number.isFinite(Date.parse(r.Ende))&&Number.isFinite(Date.parse(r.Beginn)));
+  }
+  function drawTime(root,rows,current,bookings=[]){
     const norm=(r,t,names)=>Object.assign({...r},Object.fromEntries(names.map(k=>[k,display(r,t,k)])));
     const projects=rows.map(r=>norm(r,projectsTable,['Beginn','Ende','Kategorie','Einheit','Bezeichnung']));
     const ports=harbors.map(r=>norm(r,harborTable,['Hafen','Ankunft','Abfahrt']));
     const slots=roster.map(r=>norm(r,rosterTable,periodFields));
-    const trainings=bookingSource.rows.map(r=>norm(r,'Buchungen',['Ausbildungsbezeichnung','Beginn','Ende','Status','Art','BAZ','BAZ Modul','Fachbereich']));
-    yearTimeline(root,projects,slots,ports,(r,k)=>linkedIn(r,k==='Vorhaben'?harborTable:k==='Teilnehmer'?'Buchungen':rosterTable,k),openProject,trainings);
+    const trainings=bookings.map(r=>({...r,Ausbildungsbezeichnung:r.Bezeichnung}));
+    yearTimeline(root,projects,slots,ports,(r,k)=>linkedIn(r,k==='Vorhaben'?harborTable:k==='Teilnehmer'?'Buchungen':rosterTable,k),openProject,trainings,allCategories(),current);
     if(bookingSource.issue)root.append(el('small',bookingSource.issue));
+  }
+  function projectLead(row){
+    const plan=bwPlanungsdaten.plan({Planungsdaten:value(row,projectsTable,'Planungsdaten')});
+    const first=plan?.roles[0];
+    if(!first)return '';
+    const assigned=new Set(plan.roles.filter(role=>role.group===first.group).flatMap(role=>bwPlanungsdaten.ids(role.people)));
+    const names=[];
+    for(const id of assigned){
+      const person=people.find(p=>p._id===id);
+      if(!person||!personName(person))continue;
+      const rank=personValue(person,['DGrad','Dienstgrad']);
+      names.push([/^\d+$/.test(rank)?'':rank,personValue(person,['Vorname']),personValue(person,['Name','Nachname'])].filter(Boolean).join(' '));
+    }
+    return names.length?(first.group?.trim()||first.name?.trim()||'Leitung')+': '+names.join(', '):'';
   }
   function projectCards(root,view) {
     const categories=view==='vorhaben'?['Alle',...allCategories()]:projectCategories;
@@ -495,43 +550,57 @@
       if(category===current)tab.setAttribute('aria-current','page');
       nav.append(tab);
     }
-    const grid=el('div');grid.className='project-cards';
+    const grid=el('div');grid.className='project-cards';if(view==='vorhaben')grid.classList.add('vorhaben-grid');
     const categoryOf = row => {
       const name=display(row,projectsTable,'Kategorie');
       return view==='listen'?listCategory(name):name;
     };
-    const timeline=el('section'),update=()=>{
+    const active=view==='vorhaben'?activeBookings():[];
+    const replaced=new Set(active.map(r=>r.project).filter(Boolean));
+    const bookings=['Alle','ARAA'].includes(current)?active:[];
+    let searchControl;const timeline=el('section'),update=()=>{
       const visible=shown.filter((r,i)=>{
         const item=grid.children[i];
-        item.hidden=!item.textContent.toLowerCase().includes(projectSearch.trim().toLowerCase())||(pendingOnly&&!item.dataset.issue);
+        item.hidden=!item.textContent.toLowerCase().includes(projectSearch.trim().toLowerCase());
         return !item.hidden;
       });
-      if(has('jv-zeitstrahl'))drawTime(timeline,visible);
+      if(has('jv-zeitstrahl'))drawTime(timeline,visible.filter(r=>!bookings.includes(r)),current,visible.filter(r=>bookings.includes(r)));
     };
-    const shown=projects.filter(row=>projectName(row)&&(current==='Alle'||categoryOf(row)===current));
+    const shown=projects.filter(row=>projectName(row)&&!replaced.has(row._id)&&(current==='Alle'||categoryOf(row)===current)).concat(bookings);
     if(view==='vorhaben'){
       const search=el('input'); search.type='search'; search.placeholder='Vorhaben suchen';search.setAttribute('aria-label',search.placeholder);search.value=projectSearch;
       const sort=el('select');sort.setAttribute('aria-label','Nach Beginn sortieren');
       sort.append(new Option('Frühester Beginn zuerst','asc'),new Option('Spätester Beginn zuerst','desc'));sort.value=reverseStart?'desc':'asc';
       sort.onchange=()=>{reverseStart=sort.value==='desc';render();};
       search.oninput=()=>{projectSearch=search.value;update();};
-      if(has('jv-handlungsbedarf')){
-        const label=el('label','Handlungsbedarf '),toggle=el('input');toggle.type='checkbox';toggle.checked=pendingOnly;
-        toggle.onchange=()=>{pendingOnly=toggle.checked;update()};label.append(toggle);root.append(label);
-      }
-      root.append(search,sort);
+
+      searchControl=search;root.append(search,sort);
       shown.sort((a,b)=>{
         const x=value(a,projectsTable,'Beginn'),y=value(b,projectsTable,'Beginn');
         return !x||!y?Number(!x)-Number(!y):(reverseStart?-1:1)*String(x).localeCompare(String(y));
       });
     }
     for(const row of shown){
+      if(bookings.includes(row)){
+        const item=el('div');item.className='project-card-item';
+        const text=[row.Beginn,row.Ende].map(d=>d.split('-').reverse().join('.')).join(' – ');
+        const card=button('',()=>{
+          const d=el('dialog');d.append(el('h2',row.Bezeichnung),el('p',text),el('p','Buchungen · '+row.Status),button('Schließen',()=>d.close()));
+          d.onclose=()=>d.remove();document.body.append(d);d.showModal();
+        });
+        card.className='project-card';card.append(el('strong',row.Bezeichnung),el('span',text),el('small','ARAA · Buchungen · '+row.Status));
+        item.append(card);grid.append(item);continue;
+      }
       const details=projectDetails(row);
       const card=button('',()=>view==='vorhaben'?openProject(row):navigate(view,row._id));
       card.className='project-card';card.setAttribute('aria-pressed',String(selected===row._id));
       const title=el('span');title.className='project-card-title';title.title=projectName(row);
       title.append(el('strong',projectName(row)));
       card.append(title,el('span',details));
+      if(view==='vorhaben'){
+        const lead=projectLead(row);
+        if(lead){const line=el('small',lead);line.className='project-lead';card.append(line);}
+      }
       titleSizer.observe(title);
       const item=el('div');item.className='project-card-item';item.append(card);
       if(view==='vorhaben'&&!setupProblem&&!publicView){
@@ -550,7 +619,16 @@
       grid.append(item);
     }
     if(view==='vorhaben')for(const item of grid.children)item.hidden=!item.textContent.toLowerCase().includes(projectSearch.trim().toLowerCase());
-    root.append(nav,grid);if(view==='vorhaben'){update();if(has('jv-zeitstrahl'))root.append(timeline);}
+
+    if(view==='vorhaben'&&has('jv-zeitstrahl')){
+      const box=el('details'),head=el('summary','Zeitstrahl');
+      box.open=true;
+      try{box.open=localStorage.getItem('basis-jv-timeline')!=='closed'}catch{}
+      box.ontoggle=()=>{try{localStorage.setItem('basis-jv-timeline',box.open?'open':'closed')}catch{}};
+      head.style.cssText='font-weight:700;cursor:pointer;padding:.7rem 0';
+      box.append(head,timeline);root.insertBefore(box,searchControl);
+    }
+    root.append(nav,grid);if(view==='vorhaben')update();
     if(!grid.children.length)root.append(el('p','Keine Vorhaben für diese Auswahl.'));
   }
   function renderProjects(root) {
@@ -1296,7 +1374,7 @@
             identity.append(el('strong',nameLabel));
             if(privateDetails||own(id)){
               const fullName=[rank,first,last].filter(Boolean).join(' ')||nameLabel;
-              const hitArea=button('',()=>openPersonDetails(fields,fullName,headers,row,id,pendingChange));
+              const hitArea=button('',()=>openPersonDetails(fields,fullName,headers,row,id,pendingChange,p));
               hitArea.className='roster-person-hit-area';
               hitArea.setAttribute('aria-haspopup','dialog');
               hitArea.setAttribute('aria-label','Personendetails für '+fullName);

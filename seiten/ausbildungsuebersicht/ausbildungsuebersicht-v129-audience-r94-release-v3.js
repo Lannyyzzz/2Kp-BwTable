@@ -6,9 +6,20 @@ const trainingRules=trainingAccess?.admin?[]:trainingAccess?.trainingRules || []
 const hasTrainingFilter=trainingRules.length>0;
 const trainingNormalize=value=>String(value??'').trim().toLocaleLowerCase('de');
 const matchDimension=(values,value)=>!values.length || values.some(choice=>trainingNormalize(choice)===trainingNormalize(value));
-const moduleRight=id=>'modulsicht-'+Array.from(new TextEncoder().encode(id),byte=>byte.toString(16).padStart(2,'0')).join('');
-const moduleAllowed=id=>trainingAccess?.allowsModule?trainingAccess.allowsModule(moduleRight(id)):trainingAccess?.moduleRestricted===false || !!trainingAccess?.admin || (!!id && trainingPermission(moduleRight(id)));
-const bookingModulesAllowed=row=>ids(row.Module).every(moduleAllowed);
+const trainingArtKey=name=>'artsicht-'+Array.from(new TextEncoder().encode(name.trim().toLowerCase()),b=>b.toString(16).padStart(2,'0')).join('');
+function artAllowed(row,table){
+ if(trainingAccess?.admin)return true;
+ if(!row)return false;
+ const raw=row.Art, v=raw?.id??raw;
+ const col=trainingColumns.get(table)?.get('Art');
+ const name=(col?.data?.options??col?.options)?.find(o=>String(o.id)===String(v))?.name??schema[table]?.Art?.[1]?.[v]??raw?.name??raw?.display_value??v;
+ if(!name)return true;
+ const key=trainingArtKey(String(name));
+ return trainingAccess?.allowsArt?.(key)??(key!==trainingArtKey('Test'));
+}
+const moduleAllowed=id=>artAllowed(tables.Module?.get(id),'Module');
+const lessonsAllowed=row=>ids(row.Unterrichte??row.Unterricht).every(id=>artAllowed(tables.Unterricht?.get(id),'Unterricht'));
+const bookingModulesAllowed=row=>ids(row.Module).every(moduleAllowed)&&lessonsAllowed(row);
 const trainingVisible=row=>!!row && bookingModulesAllowed(row) && (row.Status==='Extern' && trainingPermission('externe-planung-sehen')
   || standardTrainingVisible(row) && (!hasTrainingFilter || trainingRules.some(rule=>
     matchDimension(rule.states,row.trainingFilterIds?.Status) && matchDimension(rule.availability,row.trainingFilterIds?.buchbar))));

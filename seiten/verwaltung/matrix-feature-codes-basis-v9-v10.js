@@ -89,10 +89,37 @@ Object.assign(matrixFeatureCatalog.Jahresvorhaben,{"jahresvorhaben-vorhaben-loes
 for(const page of ['Abfrage-Assistent','Dashboard'])if(matrixFeatureCatalog[page])Object.assign(matrixFeatureCatalog[page],{"personal-quelle-su-buchung": "Erlaubt **SU_Buchungen** als Datenquelle.", "personal-quelle-it-ausstattung": "Erlaubt **IT-Ausstattung** als Datenquelle.", "personal-quelle-rollen": "Erlaubt **Rollen** als Datenquelle.", "personal-quelle-slp": "Erlaubt **SLP** als Datenquelle.", "personal-quelle-begruendende-unterlage": "Erlaubt **begründende Unterlagen** als Datenquelle.", "personal-quelle-dienstposten": "Erlaubt **Dienstposten** als Datenquelle.", "personal-quelle-laufbahnausbildung": "Erlaubt **Laufbahnausb** als Datenquelle.", "personal-quelle-jahresplanung-vorhaben": "Erlaubt **Vorhaben** als Datenquelle."});
 for(const page of ['Abfrage-Assistent','Dashboard'])if(matrixFeatureCatalog[page])matrixFeatureCatalog[page]['personal-quelle-einschiffungslisten']='Erlaubt **Einschiffungslisten** als Haupttabelle oder als verknüpfte Datenquelle zu lesen.';
 for(const page of ['Abfrage-Assistent','Dashboard'])if(matrixFeatureCatalog[page])matrixFeatureCatalog[page]['personal-quelle-hafenplanung']='Erlaubt **Hafenplanung** als Haupttabelle oder als verknüpfte Datenquelle.';
-const basisModuleNames={"modulsicht-51767872436e457a5378794f47326f3236746c4c7951": "COMINT Spr Grundlagen", "modulsicht-5970423036566836524e533235456b7a6c66686a3441": "COMINT Spr Modul A", "modulsicht-65576b495362712d536c2d38472d47564a5f69695a51": "COMINT Spr Modul B", "modulsicht-47723346426f524952337175706c434e7854554c6b67": "TErf Grundlagen", "modulsicht-516c6a2d6257756a524343784661354a7a5359524451": "TErf A", "modulsicht-62435171514a50725230322d4b5658684a63494d3441": "TErf B", "modulsicht-4c6f44633132717754457930344c684f2d314e383267": "TErf D", "modulsicht-576d7a3771576252544f717537774675783733635777": "TErf E", "modulsicht-4f57794144325a4a547957666f546b35706b7a486567": "TErf bedarfsorientiert", "modulsicht-4749374652636e7053764b6c565641695a5853743051": "ELINT Grundlagen", "modulsicht-4358594b2d487434534765466d387162637257366377": "ELINT Modul A", "modulsicht-526c635651304f6b543379516c3339464933736f5541": "ELINT Modul B1", "modulsicht-4d4c4166477767435361696737386b5238726c737267": "ELINT Modul B2", "modulsicht-4f484f6450654d54514d5773685a794942316c4e6167": "ELINT Modul B3", "modulsicht-516847523143716c544c6d506b356248454f64314641": "ELINT Modul E", "modulsicht-6641757852576167516257684f765066673531785677": "SAW Grundlagen", "modulsicht-64666b6757774145544271626833654167425a6b6741": "SAW Modul A", "modulsicht-4a44715039326975516f534d2d676537624639454b51": "SAW Modul B1", "modulsicht-617276713548367152503235686c5a444f7675336367": "SAW Modul B2", "modulsicht-4b6b59547a644b5f51494b52656c5857576b77574667": "SAW Lagef\u00fchrung", "modulsicht-6654616d4f3633375166327344686c50416351304e67": "SAW bedarfsorientiert", "modulsicht-43637156436e76485259656c384e676a4e53706e3777": "Laufbahnpraktikum EloKa Beamte", "modulsicht-65436f6335626c44544e71695a2d4141545379584377": "Ausbildung 424", "modulsicht-515a694879377768525947506a3562524c37496e6141": "Projekt FDB 424"};Object.entries(basisModuleNames).forEach(([code,name])=>matrixFeatureCatalog['Ausbildungsübersicht'][code]='Sichtbarkeit für Modul '+name+'. Ohne Auswahl sind alle Module sichtbar. Bei mehreren Rollen werden angehakte Module zusammengeführt.');
+const basisArtOptions={"Module": {"539225": "BAZ", "441488": "Unterricht", "25806": "SonderLg", "523805": "Fachausbildung", "409118": "Industrieschulung", "358277": "Termine", "41029": "SonderLg", "659121": "Projekt 424", "25526": "ARAA Intern", "752555": "Modul", "144044": "Kompanieausbildung", "912165": "Fachbereichsausbildung", "46391": "Test"}, "Unterricht": {"539225": "BAZ", "441488": "Unterricht", "409118": "Industrieschulung", "358277": "Termine", "41029": "SonderLg", "659121": "Projekt 424", "25526": "ARAA Intern", "752555": "Modul", "144044": "Kompanieausbildung", "912165": "Fachbereichsausbildung", "46391": "Test"}};
 matrixFeatureCatalog['Anwesenheitsübersicht']['sammelfreigabe-wachbuch']='Wachbuch – Anwesenheit buchen und Abwesenheiten im freigegebenen Personenkreis pflegen, korrigieren und stornieren, auch rückwirkend.';
-Object.assign(matrixFeatureCatalog.Jahresvorhaben,{"jv-start": "Offene Pl\u00e4tze", "jv-vorhaben": "Vorhabenkarten", "jv-listen": "Einschiffungslisten", "jv-zeitstrahl": "Vorhabenzeitstrahl unter den Karten", "jv-handlungsbedarf": "Filter Handlungsbedarf", "jv-eigene-angaben": "Nur eigene Verpflegung, Anreise und Kommentar bearbeiten", "planung-ansehen": "\u00d6ffentliche Planungsansicht", "planung-bearbeiten": "Planung \u00f6ffnen und bearbeiten", "vorlagen-bearbeiten": "Vorlagen erstellen", "planung-exportieren": "Planung exportieren"});
+Object.assign(matrixFeatureCatalog.Jahresvorhaben,{"jv-start": "Offene Pl\u00e4tze", "jv-vorhaben": "Vorhabenkarten", "jv-listen": "Einschiffungslisten", "jv-zeitstrahl": "Zeigt den **Zeitstrahl** nach **Vorhabenkategorie** oberhalb der Karten.", "jv-handlungsbedarf": "Filtert Vorhaben nach **Handlungsbedarf** wie offenen Plätzen und Pflichtpunkten.", "jv-eigene-angaben": "Nur eigene Verpflegung, Anreise und Kommentar bearbeiten", "planung-ansehen": "\u00d6ffentliche Planungsansicht", "planung-bearbeiten": "Planung \u00f6ffnen und bearbeiten", "vorlagen-bearbeiten": "Vorlagen erstellen", "planung-exportieren": "Planung exportieren"});
 matrixFeatureCatalog.Jahresvorhaben['jv-ausbildungsbalken']='Ausbildungsbuchungen zusätzlich im Vorhabenzeitstrahl anzeigen';
+// Gemeinsame Registrierungen aus querySources des Abfrage-Assistenten.
+const basisSourceNames=Object.freeze({
+  "personal-quelle-2kp-personal": "2Kp Personal",
+  "personal-quelle-su-buchung": "SU_Buchung",
+  "personal-quelle-it-ausstattung": "IT-Ausstattung",
+  "personal-quelle-rollen": "Rollen",
+  "personal-quelle-slp": "SLP",
+  "personal-quelle-begruendende-unterlage": "Begründende Unterlage",
+  "personal-quelle-dienstposten": "Dienstposten",
+  "personal-quelle-laufbahnausbildung": "Laufbahnausbildung",
+  "personal-quelle-jahresplanung-vorhaben": "Vorhaben",
+  "personal-quelle-einschiffungslisten": "Einschiffungslisten",
+  "personal-quelle-hafenplanung": "Hafenplanung"
+});
+const basisSourceKeys=Object.keys(basisSourceNames).join(' ');
+for(const [code,title] of Object.entries(basisSourceNames)){
+  catalogLabels[code]='Datenquelle · '+title;
+  for(const page of ['Dashboard','Abfrage-Assistent']){
+    const area=page==='Dashboard'?'Arbeitsbereich':'Abfrage-Assistent';
+    matrixFeatureCatalog[page][code]='Erlaubt **'+title+'** als Hauptquelle oder verknüpfte Tabelle im **'+area+'**. Die Freigaben der Vorlage und der Tabelle gelten weiterhin.';
+  }
+}
+Object.assign(matrixFeatureCatalog.Dashboard,{
+  'arbeitsbereich-ansehen':'Öffnet den **Arbeitsbereich** für freigegebene Abfragen. Die verwendeten **Datenquellen** einzeln freigeben.',
+  'arbeitsbereich-bearbeiten':'Erlaubt **Bearbeiten** im Arbeitsbereich für freigegebene Vorlagen und beschreibbare Spalten.'
+});
+Object.assign(catalogLabels,{'arbeitsbereich-ansehen':'Arbeitsbereich ansehen','arbeitsbereich-bearbeiten':'Arbeitsbereich bearbeiten'});
 const matrixFeatureCodes=Object.fromEntries(Object.entries(matrixFeatureCatalog).map(([page,features])=>[page,Object.keys(features)]));
 
 matrixFeatureCatalog.Verwaltung['personen-loeschen']='Erlaubt **Personen löschen** zusammen mit **Datensätze löschen**.';

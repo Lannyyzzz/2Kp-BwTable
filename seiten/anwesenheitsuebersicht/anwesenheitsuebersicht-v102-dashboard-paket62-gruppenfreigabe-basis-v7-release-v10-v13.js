@@ -511,6 +511,7 @@ function renderInitiativeOptions(container=byId('initiative-options')) {
       [...container.children].find(button=>button.dataset.legendKey===category.id)?.focus();
     }
   )));
+  appendProjectFilters(container,hiddenInitiativeCategories,renderTimeline);
 }
 
 function registerCalendarSource(source) {
@@ -1506,6 +1507,8 @@ function initiativeEventKey(event) {
 }
 
 function capacityPeriods() {
+  const minimum=today();
+  const terms=byId('cap-query').value.toLowerCase().split(/\s+/).filter(Boolean);
   const sources=[
     [capacityBookings,'training','Buchungen','Ausbildungsbezeichnung'],
     [capacityProjects,'jahresvorhaben','Vorhaben','Bezeichnung']
@@ -1513,13 +1516,14 @@ function capacityPeriods() {
   return sources.flatMap(([rows,sourceId,category,name])=>rows.flatMap(row=>{
     const start=datePart(row.Beginn), end=datePart(row.Ende||row.Beginn);
     const valid=day=>/^\d{4}-\d{2}-\d{2}$/.test(day)&&Number.isFinite(Date.parse(day));
-    return row._id&&valid(start)&&valid(end)&&start<=end
+    const text=[row[name]||'Ohne Bezeichnung',start,end,...[start,end].map(d=>d.split('-').reverse().join('.'))].join(' ').toLowerCase();
+    return byId(sourceId==='training'?'cap-bookings':'cap-projects').checked&&start>=minimum&&terms.every(term=>text.includes(term))&&row._id&&valid(start)&&valid(end)&&start<=end
       ? [{id:row._id,sourceId,category,start,end,title:String(row[name]||'Ohne Bezeichnung'),status:row.Status}]
       : [];
   })).sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'de'));
 }
 
-function renderInitiativePeriodOptions() {
+function renderInitiativePeriodOptions(onlyCapacity=false) {
   const currentDay = today();
   const events = initiativeEvents().filter(event => event.end >= currentDay).sort((a,b) => a.start.localeCompare(b.start)
     || String(a.title ?? '').localeCompare(String(b.title ?? ''),'de'));
@@ -1527,6 +1531,7 @@ function renderInitiativePeriodOptions() {
     [byId('absence-initiative'),'Ohne Vorhaben buchen']]) {
     const selected = select.value;
     const absence = select.id==='absence-initiative';
+    if(onlyCapacity===true && absence) continue;
     const available=absence ? events.filter(event=>event.sourceId!=='jahresvorhaben'||event.category==='Einsätze') : capacityPeriods();
     const options=[new Option(manual,'')];
     const deployments=element('optgroup');deployments.label='Einsätze';
@@ -1540,7 +1545,7 @@ function renderInitiativePeriodOptions() {
     }
     if(deployments.children.length)options.push(deployments);
     if(!available.length){
-      const empty=new Option('Noch keine Vorhaben verfügbar','');empty.disabled=true;options.push(empty);
+      const empty=new Option(absence?'Noch keine Vorhaben verfügbar':'Keine passenden Termine ab heute','');empty.disabled=true;options.push(empty);
     }
     select.replaceChildren(...options);
     if(available.some(event=>initiativeEventKey(event)===selected))select.value=selected;
@@ -1636,8 +1641,16 @@ function renderCapacityPeople() {
 const availabilityResults = byId('availability-results');
 const hideUnavailable = byId('capacity-hide-unavailable');
 hideUnavailable.addEventListener('change',renderAvailability);
-availabilityFrom.value = today();
+availabilityFrom.min=availabilityTo.min=availabilityFrom.value=today();
 let availabilityPeriod;
+function refreshCapacityChoices(){
+  availabilityFrom.min=availabilityTo.min=today();
+  renderInitiativePeriodOptions(true);
+}
+byId('cap-query').addEventListener('input',refreshCapacityChoices);
+byId('cap-query').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();capacityInitiative.focus();}});
+for(const id of ['cap-bookings','cap-projects'])byId(id).addEventListener('change',refreshCapacityChoices);
+capacityInitiative.addEventListener('focus',refreshCapacityChoices);
 
 capacityInitiative.addEventListener('change',() => {
   if (!capacityInitiative.value) return;
@@ -1655,6 +1668,8 @@ for (const input of [availabilityFrom,availabilityTo]) input.addEventListener('c
 availabilityForm.addEventListener('reset',event => {
   event.preventDefault();
   capacityInitiative.value = '';
+  byId('cap-query').value='';byId('cap-bookings').checked=byId('cap-projects').checked=true;
+  refreshCapacityChoices();
   availabilityFrom.value = today();
   availabilityTo.value = '';
   byId('capacity-duration').value = '1';
@@ -1671,6 +1686,11 @@ availabilityForm.addEventListener('reset',event => {
 availabilityForm.addEventListener('submit',event => {
   event.preventDefault();
   const from = availabilityFrom.value;
+  if(!from || from<today()){
+    availabilityPeriod=undefined;
+    availabilityResults.textContent='Bitte einen Beginn ab heute auswählen.';
+    return;
+  }
   const to = availabilityTo.value || from;
   if (to < from) {
     availabilityPeriod = undefined;
@@ -1971,7 +1991,7 @@ function renderTimeline() {
   initiativeSection.hidden=!showInitiatives;
   panel.append(initiativeSection);
   if (showInitiatives && visibleInitiatives.length) {
-    const visibleEvents = initiatives.filter(event => event.end >= keys[0] && event.start <= keys.at(-1)
+    const visibleEvents = initiatives.filter(event => !hiddenInitiativeCategories.has("kat:"+event.projectKind) && event.end >= keys[0] && event.start <= keys.at(-1)
       && (event.sourceId !== 'training' || !hiddenTimelineKinds.has(initiativeStatusKey(event))));
     const grid = element('table');
     grid.setAttribute('aria-label','Vorhaben');

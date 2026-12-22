@@ -15,8 +15,8 @@ function bookingInitiativeCategories(row) {
   if (initiativeTags(row.Art).some(tag=>['industrieschulung','409118'].includes(tag))) {
     categories.push('Industrieausbildung');
   }
-  const projectTags = [row.BAZ,row['BAZ Modul'],row.Fachbereich].flatMap(initiativeTags);
-  if (projectTags.some(tag=>['ausbildung 424','ausb 424','projekt 424','328756','16817','315628'].includes(tag))) {
+  const projectTags = initiativeTags(row.Art);
+  if (projectTags.some(tag=>['ausbildung 424','ausb 424','projekt 424','659121'].includes(tag))) {
     categories.push('Projekt 424');
   }
   return categories.length ? categories : ['Ausbildung ARAA'];

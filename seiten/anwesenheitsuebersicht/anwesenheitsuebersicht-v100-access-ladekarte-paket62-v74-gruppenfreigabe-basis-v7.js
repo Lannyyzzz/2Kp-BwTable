@@ -110,7 +110,7 @@
           reject(Error(file+' · '+(event.message || 'Seitenskript abgebrochen.')));
         }
       };
-      script.src=file;
+      script.src=file+(file.includes('?')?'&':'?')+'v=261218b';
       script.onload=()=>{cleanup();resolve();};
       script.onerror=()=>{cleanup();reject(Error(file+' konnte nicht geladen werden.'));};
       window.addEventListener('error',onError,true);

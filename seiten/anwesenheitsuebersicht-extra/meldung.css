@@ -1,0 +1,14 @@
+dialog.basis-note{box-sizing:border-box;width:min(590px,94vw);max-height:88vh;overflow:auto;padding:24px;border:0;border-radius:12px;background:#fff;color:#20332d;box-shadow:0 12px 50px #12251e44;font:16px/1.5 system-ui;text-align:left;margin:auto}
+dialog.basis-note:not([open]){display:none}
+.basis-note::backdrop{background:#10231f88}
+.basis-note .bn-head,.basis-note footer{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.basis-note .bn-head{font-size:13px;color:#405a47;border-bottom:1px solid #d5dfd9;padding-bottom:12px}
+.basis-note h2{font-size:23px;margin:14px 0 2px;color:#20332d}
+.basis-note article{padding:16px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.basis-note footer{border-top:1px solid #d5dfd9;padding-top:14px;background:white;color:#20332d;position:static}
+.basis-note label{display:block;color:#233c31;margin:8px 0;font-weight:500}
+.basis-note :is(input:not([type=checkbox]),textarea,select){display:block;width:100%;padding:8px;border-radius:6px;border:1px solid #91a499;box-sizing:border-box;font:inherit;background:white;color:#20332d}
+.basis-note input[type=checkbox]{width:17px;height:17px;accent-color:#395841;vertical-align:middle}
+.basis-note button{padding:10px 18px;background:#36553f;color:white;border:0;border-radius:6px;cursor:pointer}
+.basis-note button:disabled{opacity:.55}
+.basis-note h2,.basis-note h3{overflow-wrap:anywhere}

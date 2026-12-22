@@ -26,3 +26,6 @@ START-HIER.md dokumentiert das Einzelpaket und dessen Quelle pro Seite. Planungs
 ## BASIS V4
 
 KTF und die persönliche Ansicht im Dashboard lesen KTF-Felder in 2Kp Personal. Personal_Vorlagen verwendet Seiten als Mehrfachauswahl und optional den Link Favorisiert von. Die Löschvorschau in Verwaltung verwendet Metadaten der HTML-Seite und die Tabellennamen des jüngsten Exports. Bei einer Schemaänderung zuerst die Namenszuordnung und den Umfang der Löschvorschau überprüfen.
+
+## 18.12.2026
+Seitenübergreifende Aktionsbuttons in Petrol #33656c mit weißem Text und ↗. Lokale Aktionen bleiben grün. Konfiguration/Gestaltung.md dokumentiert den Bestand. Keine globale Stiländerung. Neue Paketstände in index.html und Versionskennung fortschreiben.

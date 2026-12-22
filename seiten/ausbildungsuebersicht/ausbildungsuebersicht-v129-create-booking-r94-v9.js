@@ -146,6 +146,9 @@ function renderPlanningRequirements(value) {
   return block;
 }
 
+function addProjectReference(notes,id){
+ return [notes,'[Vorhaben-ID: '+id+']'].filter(Boolean).join('\n');
+}
 function initializePlanningForm(external){
   const planningForm=get(external?'external-planning-form':'planning-form');
   const prefix=external?'external-':'';
@@ -186,6 +189,61 @@ function initializePlanningForm(external){
   const planningOutput=field('plan-output');
   const selectedPlanningPeople=new Set();
 
+  let project=null;
+  if(!external){
+    const select=field('plan-project'),find=field('plan-find'),base=field('plan-base'),msg=field('plan-linked'),unlink=field('plan-unlink');
+    let list=[],loading=false;
+    const available=p=>validDate(p.start)&&validDate(p.end)&&p.start<=p.end&&p.end>=today()&&!finished(p)&&!cancelled(p);
+    function refresh(){
+      const term=find.value.trim().toLowerCase(),prev=select.value;
+      const options=list.filter(p=>available(p)&&p.label.toLowerCase().includes(term)).map(p=>new Option(p.label,p.id));
+      select.replaceChildren(new Option(options.length?'Bitte wählen':'Keine passenden Vorhaben',''),...options);
+      select.value=options.some(o=>o.value===prev)?prev:'';
+    }
+    base.ontoggle=async()=>{
+      if(!base.open||loading||!canPlanInternally())return;
+      loading=true;select.replaceChildren(new Option('Lade Vorhaben …',''));list=[];
+      try{
+        const data=await fetchProjects();
+        if(!canPlanInternally())return;
+        list=data.sort((a,b)=>a.start.localeCompare(b.start));refresh();
+      }catch{select.replaceChildren(new Option('Vorhaben nicht lesbar – Freigabe prüfen',''))}
+      finally{loading=false}
+    };
+    async function fetchProjects(){
+      const result=[];
+      for(let start=0;;start+=100){
+        const {data}=await sdk.listRows({tableName:'Vorhaben',start,limit:100});
+        const cols=data.metadata?.columns??data.metadata??[];
+        for(const row of data.results){
+          const col=n=>Array.isArray(cols)&&cols.find(c=>c.name===n);
+          const val=(n,k)=>row[n]??row[col(n)?.key??k];
+          const title=val('Bezeichnung','0000'),from=dateKey(val('Beginn','3l5t')),to=dateKey(val('Ende','U643'))||from;
+          const dt=d=>d.split('-').reverse().join('.');
+          const st=val('Status'),Status=col('Status')?.data?.options?.find(o=>o.id===st)?.name??st?.name??st;
+          const people=val('Teilnehmer_Planung','CD41');
+          if(row._id&&title)result.push({id:row._id,title,start:from,end:to,Status,people:ids(people?.rows??people),label:title+' · '+dt(from)+' – '+dt(to)});
+        }
+        if(data.results.length<100)return result;
+      }
+    }
+    find.oninput=refresh;find.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();select.focus()}};
+    field('plan-apply').onclick=()=>{
+      const p=list.find(p=>p.id===select.value&&available(p));
+      if(!p||!canPlanInternally()){refresh();return}
+      if((field('plan-name').value||selectedPlanningPeople.size||field('plan-begin').value)&&!confirm('Bezeichnung, Zeitraum und Teilnehmer durch die Vorlage ersetzen?'))return;
+      project=p;selectedPlanningPeople.clear();
+      const allowed=new Set(rows('2Kp Personal').map(r=>r._id));
+      for(const id of p.people)if(allowed.has(id))selectedPlanningPeople.add(id);
+      for(const [key,value] of [['name',p.title],['begin',p.start],['end',p.end]]){
+        const input=field('plan-'+key);input.value=value;input.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      renderPlanningPeople();base.open=false;unlink.hidden=false;
+      msg.textContent='Vorlage · '+p.label+' · '+selectedPlanningPeople.size+' Teilnehmer übernommen.'+(p.people.some(id=>!allowed.has(id))?' Nicht sichtbare Personen wurden ausgelassen.':'');
+    };
+    unlink.onclick=()=>{project=null;msg.textContent='';unlink.hidden=true};
+    planningForm.addEventListener('reset',()=>{unlink.onclick();base.open=false});
+  }
   function planningSource() {
     return bookingType.value!=='Unterrichtsbuchung'
       ? {table:'Module',column:'Module',label:'Module'}
@@ -294,9 +352,11 @@ function initializePlanningForm(external){
         if(requirements.childElementCount)target.append(node('strong',module.Bezeichnung),node('p','Voraussetzungen','meta'),requirements);
         continue;
       }
-      const lines=['Voraussetzungen','Beschreibung'].filter(field=>module[field]).map(field=>
-        node('p',field+' – '+String(module[field]?.text??module[field])));
-      if(lines.length)target.append(node('strong',module.Bezeichnung),...lines);
+      target.append(node('strong',module.Bezeichnung));
+      for(const key of ['Voraussetzungen','Beschreibung']){
+        const block=renderPlanningRequirements(module[key]);
+        if(block.childElementCount)target.append(node('h4',key),block);
+      }
     }
   }
   planningTargetSearch.addEventListener('input',filterPlanningTargets);
@@ -366,6 +426,10 @@ function initializePlanningForm(external){
     if(capacity && Number(capacity)<people.length+externalRequestNames(externalNames).length)
       throw Error('Max. Teilnehmer muss mindestens der Zahl der internen und externen Teilnehmer entsprechen.');
     if(value('plan-notes'))rowData['Ergänzende Angaben']=value('plan-notes');
+    if(project){
+      if(project.end<today()||end<today())throw Error('Das Vorhaben oder die Planung ist bereits beendet.');
+      rowData['Ergänzende Angaben']=addProjectReference(value('plan-notes'),project.id);
+    }
     const contact=external?{
       'Name Antragssteller':value('plan-contact'),'Dienstliche E-Mail Adresse':value('plan-mail'),
       'Dienstgrad / Amtsbezeichnung':value('plan-rank'),'Telefonische Erreichbarkeit':value('plan-phone')

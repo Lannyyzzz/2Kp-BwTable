@@ -81,7 +81,7 @@
       document.body.dataset.bwDiagnostics='allowed';
       const panel=document.getElementById('bw-sdk-debug');if(panel)panel.hidden=false;
     }
-    globalThis.bwAccess={external:fallback,user,guest,admin,personId:person?._id,team:new Set(ownTeam),ledTeam:new Set(ledTeam),has:code=>capabilities.has(code),queryAccess:(queryConfig)=>{
+    globalThis.bwAccess={sdk,external:fallback,user,guest,admin,personId:person?._id,team:new Set(ownTeam),ledTeam:new Set(ledTeam),has:code=>capabilities.has(code),queryAccess:(queryConfig)=>{
       const dashboard=bwResolvePageRoles({config,matrixRows,definitions,person});
       const enabled=admin||capabilities.has('arbeitsbereich-ansehen')||capabilities.has('arbeitsbereich-bearbeiten');
       const allowed=new Set();
@@ -111,7 +111,7 @@
     };
     guardRoute();window.addEventListener('hashchange',guardRoute,true);
     for(const file of config.scripts)await new Promise((resolve,reject)=>{
-      const script=document.createElement('script');script.src=file;script.onload=resolve;
+      const script=document.createElement('script');script.src=file+(file.includes('?')?'&':'?')+'v=261218b';script.onload=resolve;
       script.onerror=()=>reject(Error('Seitenskript konnte nicht geladen werden.'));document.body.append(script);
     });
     document.documentElement.removeAttribute('data-bw-access-pending');

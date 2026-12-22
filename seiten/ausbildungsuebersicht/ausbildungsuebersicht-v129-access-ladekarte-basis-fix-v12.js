@@ -62,17 +62,15 @@
     for(const entry of assigned){
       const codes=globalThis.bwGrantCodes(entry,config,{fallback});
       for(const code of codes){
-        if(/^modulsicht-[0-9a-f]+$/.test(code) || Object.hasOwn(config.features,code))capabilities.add(code);
+        if(Object.hasOwn(config.features,code))capabilities.add(code);
         const scope=parseRequestPersonCode(code);
         if(scope)requestPersonGroups[scope.action].push(scope);
         if(code.startsWith('teileinheit:')){
           try{const unit=normalize(decodeURIComponent(code.slice('teileinheit:'.length)));if(unit)allowedUnits.add(unit);}catch{}
         }
       }
-      if(entry.Art==='Rolle'||codes.some(k=>/^modul(sicht|aus)-/.test(k))){
-        const include=codes.filter(k=>k.startsWith('modulsicht-'));
-        const exclude=new Set(codes.filter(k=>k.startsWith('modulaus-')).map(k=>k.replace('modulaus-','modulsicht-')));
-        moduleRules.push(key=>!exclude.has(key)&&(!include.length||include.includes(key)));
+      if(entry.Art==='Rolle'||codes.some(c=>/^art(sicht|aus)-/.test(c))){
+        moduleRules.push(key=>key==='artsicht-74657374'?codes.includes(key):!codes.includes(key.replace('artsicht-','artaus-'))&&entry.Art==='Rolle');
       }
       const selections=codes.map(canonicalTrainingCode);
       const choices=def=>selections.filter(code=>code.startsWith(def.prefix+'id:'))
@@ -92,7 +90,7 @@
       document.body.dataset.bwDiagnostics='allowed';
       const panel=document.getElementById('bw-sdk-debug');if(panel)panel.hidden=false;
     }
-    globalThis.bwAccess={allowsModule:key=>admin||!moduleRules.length||moduleRules.some(test=>test(key)),moduleRestricted:!admin && [...capabilities].some(code=>code.startsWith('modulsicht-'))||(!admin&&assigned.some(e=>globalThis.bwGrantCodes(e,config,{fallback}).some(k=>k.startsWith('modulaus-')))),external:fallback,profile:person,sdk,user,guest,admin,personId:person?._id,team:new Set(ownTeam),ledTeam:new Set(ledTeam),allowedUnits,trainingRules,requestPersonGroups,has:code=>capabilities.has(code)};
+    globalThis.bwAccess={allowsArt:key=>admin||(moduleRules.length?moduleRules.some(test=>test(key)):key!=='artsicht-74657374'),moduleRestricted:!admin,external:fallback,profile:person,sdk,user,guest,admin,personId:person?._id,team:new Set(ownTeam),ledTeam:new Set(ledTeam),allowedUnits,trainingRules,requestPersonGroups,has:code=>capabilities.has(code)};
     for(const [code,feature] of Object.entries(config.features)){
       if(capabilities.has(code) || !feature.selectors?.length)continue;
       document.head.append(Object.assign(document.createElement('style'),{textContent:feature.selectors.join(',')+'{display:none!important}'}));

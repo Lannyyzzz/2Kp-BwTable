@@ -66,7 +66,7 @@
       document.body.dataset.bwDiagnostics='allowed';
       const panel=document.getElementById('bw-sdk-debug');if(panel)panel.hidden=false;
     }
-    globalThis.bwAccess={external:fallback,sdk,user,guest,admin,personId:person?._id,team:new Set(ownTeam),ledTeam:new Set(ledTeam),has:code=>capabilities.has(code)};
+    globalThis.bwAccess={sdk,external:fallback,sdk,user,guest,admin,personId:person?._id,team:new Set(ownTeam),ledTeam:new Set(ledTeam),has:code=>capabilities.has(code)};
     for(const [code,feature] of Object.entries(config.features)){
       if(capabilities.has(code) || !feature.selectors?.length)continue;
       document.head.append(Object.assign(document.createElement('style'),{textContent:feature.selectors.join(',')+'{display:none!important}'}));
@@ -85,7 +85,7 @@
     guardRoute();window.addEventListener('hashchange',guardRoute,true);
     const scripts=config.scripts.filter(file=>!file.startsWith('matrix.') || capabilities.has('zugriffsmatrix-verwalten'));
     for(const file of scripts)await new Promise((resolve,reject)=>{
-      const script=document.createElement('script');script.src=file;script.onload=resolve;
+      const script=document.createElement('script');script.src=file+(file.includes('?')?'&':'?')+'v=261218v21';script.onload=resolve;
       script.onerror=()=>reject(Error('Seitenskript konnte nicht geladen werden.'));document.body.append(script);
     });
     notice.hidden=true;

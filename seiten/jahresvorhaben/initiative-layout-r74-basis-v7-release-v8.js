@@ -20,8 +20,8 @@ function bookingInitiativeCategories(row) {
   if (initiativeTags(row.Art).some(tag=>['industrieschulung','409118'].includes(tag))) {
     categories.push('Industrieausbildung');
   }
-  const projectTags = [row.BAZ,row['BAZ Modul'],row.Fachbereich].flatMap(initiativeTags);
-  if (projectTags.some(tag=>['ausbildung 424','ausb 424','projekt 424','328756','16817','315628'].includes(tag))) {
+  const projectTags = initiativeTags(row.Art);
+  if (projectTags.some(tag=>['ausbildung 424','ausb 424','projekt 424','659121'].includes(tag))) {
     categories.push('Projekt 424');
   }
   return categories.length ? categories : ['Ausbildung ARAA'];
@@ -81,7 +81,7 @@ function annualInitiativeEvents(projects, assignments, linkedIds) {
       if(adjacent){if(current.end>last.end)last.end=current.end;}
       else merged.push({...current});
     }
-    return (merged.length?merged:[bounds]).map(({start,end})=>({id:row._id,title,category:annualUnitCategory(row.Einheit),start,end}));
+    return (merged.length?merged:[bounds]).map(({start,end})=>({id:row._id,title,projectKind:projectKindName(row.Kategorie),category:"kat:"+projectKindName(row.Kategorie),start,end}));
   });
 }
 
@@ -94,6 +94,29 @@ function annualHarborEvents(projects, rows, linkedIds) {
     const name=row.Hafen??row.Name;
     if(!project||!name||!valid(start)||!valid(end)||start>end||
       start<String(project.Beginn??'').slice(0,10)||end>String(project.Ende??'').slice(0,10))return [];
-    return [{id:row._id,title:name+' · '+project.Bezeichnung,category:annualUnitCategory(project.Einheit),start,end,harbor:true,sourceLabel:'Hafenplanung'}];
+    return [{id:row._id,title:name+' · '+project.Bezeichnung,category:"kat:"+projectKindName(project.Kategorie),start,end,harbor:true,sourceLabel:'Hafenplanung'}];
   });
+}
+
+const projectKindLabels={"609588": "Seefahrt", "430275": "Kdrg Boot / SysCheck", "697359": "Tagung / Seminar / DR", "557199": "IGF / grüne Ausbildung", "797843": "Ausb. durch Kp", "145076": "Reachback", "135410": "PolBil", "706679": "BAZ", "298581": "Ausb. durch Extern", "682791": "EU", "566483": "Veranstaltung"};
+function projectKindName(v){
+ const k=Array.isArray(v)?v[0]:v;
+ const raw=k?.name??k?.display_value??k?.id??k;
+ return projectKindLabels[raw]||String(raw||'Ohne Kategorie');
+}
+function appendProjectFilters(container,hidden,redraw){
+ const box=document.createElement('details'),title=document.createElement('summary');
+ const labels=[...Object.values(projectKindLabels),'Ohne Kategorie'];
+ title.textContent='Vorhabenkategorien · '+labels.filter(v=>!hidden.has('kat:'+v)).length+' von '+labels.length;
+ box.append(title);box.style.flexBasis='100%';
+ for(const name of labels){
+  const key='kat:'+name,label=document.createElement('label'),x=document.createElement('input');
+  x.type='checkbox';x.checked=!hidden.has(key);x.style.width='auto';label.style.cssText='display:inline-flex;align-items:center;margin:6px;gap:5px';
+  x.onchange=()=>{if(x.checked)hidden.delete(key);else hidden.add(key);
+   try{localStorage.setItem('attendance-hidden-initiatives',JSON.stringify([...hidden]))}catch{}
+   redraw();const next=container.querySelector('details');if(next)next.open=true;
+  };
+  label.append(x,name);box.append(label);
+ }
+ container.append(box);
 }

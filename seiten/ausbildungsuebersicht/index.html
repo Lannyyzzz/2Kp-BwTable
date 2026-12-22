@@ -209,7 +209,7 @@ header .header-tools{display:flex;align-items:center;align-self:center;gap:8px;m
       <div class="bw-header-mark"><button type="button" id="header-logo" aria-label="Pegasus-Bild öffnen" title="Bild per Doppelklick öffnen"><img src="wappen.png" alt=""></button></div>
       <div>
         <p class="bw-brand"><span class="bw-brand-name" tabindex="0" aria-describedby="bw-brand-tooltip">BASIS</span><span class="bw-brand-tooltip" id="bw-brand-tooltip" role="tooltip">BASIS – Buchungs-, Ausbildungs-, Stammdaten- und Informationssystem</span> – Personal- und Ausbildungsübersicht 2. Kompanie</p>
-        <div class="bw-header-title-line"><h1>Ausbildungsübersicht</h1><small class="bw-header-version" title="Paketversion" hidden>V15</small></div>
+        <div class="bw-header-title-line"><h1>Ausbildungsübersicht</h1><small class="bw-header-version" title="Paketversion" hidden>V20</small></div>
         <div class="bw-header-account"><small id="bw-current-user" hidden role="status"></small><span class="bw-header-account-placeholder">Konto: Wird ermittelt<br>Rollen: —</span></div>
       </div>
     </div>
@@ -239,6 +239,11 @@ header .header-tools{display:flex;align-items:center;align-self:center;gap:8px;m
 <h2>Planung erstellen</h2>
 <form id="planning-form">
 <fieldset id="plan-controls"><legend>Neue Buchung</legend>
+<details id="plan-base"><summary>Vorhaben als Vorlage wählen</summary>
+<div class="planning-fields"><label>Vorhaben suchen<input type="search" id="plan-find" placeholder="Bezeichnung oder Datum"></label>
+<label>Laufende und kommende Vorhaben<select id="plan-project"></select></label>
+<button type="button" id="plan-apply">Vorlage übernehmen</button></div></details>
+<p id="plan-linked" role="status"></p><button hidden type="button" id="plan-unlink">Zuordnung lösen und Eingaben behalten</button>
 <div class="planning-fields">
 <label>Buchungsart<select id="plan-type" required><option>Modulbuchung</option><option>Unterrichtsbuchung</option><option id="plan-simple-option">Planung</option></select></label>
 <label>Ausbildungsbezeichnung<input id="plan-name" type="text" required></label>
@@ -249,7 +254,7 @@ header .header-tools{display:flex;align-items:center;align-self:center;gap:8px;m
 <label>Max. Teilnehmer<input id="plan-capacity" type="number" min="0" step="1" required></label>
 <label>Buchbar<select id="plan-bookable" required></select></label>
 <div class="planning-wide"><label>Teilnehmer suchen<input type="search" id="plan-search" autocomplete="off"></label><p id="plan-hint" role="status"></p><div id="plan-people" class="planning-people"></div><div id="plan-selection" class="planning-people" aria-label="Ausgewählte Teilnehmer"></div></div>
-<label class="planning-wide">Nicht angelegte Teilnehmer (Max Mustermann 12345678, Sybille Musterfrau 87654321, …)<input id="plan-external" type="text"></label>
+<label class="planning-wide">Nicht angelegte Teilnehmer (Max Mustermann 11545812, Sybille Musterfrau 10123453)<input id="plan-external" type="text"></label>
 <label class="planning-wide">Ergänzende Angaben<textarea id="plan-notes" rows="5"></textarea></label>
 </div>
 <div class="toolbar"><button id="plan-submit" type="submit">Buchung anlegen</button><button type="submit" value="fine">Anlegen und zur Feinplanung gehen</button></div>
@@ -277,7 +282,7 @@ header .header-tools{display:flex;align-items:center;align-self:center;gap:8px;m
 <label>Buchungsart<select id="external-plan-type" required><option>Modulbuchung</option><option>Unterrichtsbuchung</option><option id="external-plan-simple-option">Planung</option></select></label>
 <label>Ausbildungsbezeichnung<input id="external-plan-name" type="text" required></label>
 <label class="planning-wide" id="external-plan-target-field"><span id="external-plan-target-label">Module</span><input id="external-plan-target-search" type="search" aria-label="Module und Unterrichte suchen" placeholder="Suchen"><select id="external-plan-targets" multiple size="5" required aria-labelledby="external-plan-target-label"></select><span id="external-plan-target-details"></span><small id="external-plan-lesson-hint" class="meta" hidden>Mehrere Unterrichte per Klick auswählen. Strg- und Umschalt-Auswahl sind ebenfalls möglich.</small></label>
-<small class="planning-wide">Bitte mögliche Zeiträume, die geschätzte Anzahl an Personen und abweichende Lehrgangsinhalte eintragen. Bitte keine Namen oder Personalnummern angeben.</small>
+<small class="planning-wide">Bitte mögliche Zeiträume, die geschätzte Anzahl an Personen und abweichende Lehrgangsinhalte eintragen.</small>
 <label class="planning-wide">Ergänzende Angaben<textarea id="external-plan-notes" rows="5"></textarea></label>
 <h3 data-applicant class="planning-wide planning-divider">Angaben Antragsteller</h3>
 <label data-applicant>Kompanie<select id="external-plan-origin" required></select></label>

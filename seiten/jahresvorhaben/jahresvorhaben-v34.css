@@ -149,7 +149,7 @@ main button.roster-split-more { position:absolute; z-index:3; right:.3rem; top:.
 .split-message:not([hidden]) { color:#8b4424; margin:.2rem 0; }
 #roster-export-diagnostic:empty { display:none; }
 
-#roster-person-fields :is(select,textarea) { box-sizing:border-box; width:100%; min-width:0; margin-top:.15rem; padding:.45rem .55rem; background:#f7f9f4; color:#242820; border:1px solid #aeb9a6; border-radius:.35rem; font:inherit; }
+#roster-person-fields :is(select,textarea,input[type=date]) { box-sizing:border-box; width:100%; min-width:0; margin-top:.15rem; padding:.45rem .55rem; background:#f7f9f4; color:#242820; border:1px solid #aeb9a6; border-radius:.35rem; font:inherit; }
 #roster-person-fields textarea { resize:vertical; }
 #roster-person-fields .roster-person-comment { grid-column:1 / -1; }
 #person-assignment-actions[hidden], #person-assignment-status:empty { display:none; }
@@ -158,3 +158,21 @@ main button.roster-split-more { position:absolute; z-index:3; right:.3rem; top:.
 .period-editor fieldset > [hidden] { display:none; }
 
 .harbor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem;align-items:start}.harbor-stop>summary{cursor:pointer;font-weight:650}.harbor-stop form{flex-wrap:wrap}@media(max-width:850px){.harbor-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.harbor-grid{grid-template-columns:1fr}}
+
+main button.project-card { height:auto;min-height:8.5rem;grid-template-rows:3.2rem auto; }
+main button.project-card .project-lead { color:#656b65;font-size:.84rem;font-weight:400;line-height:1.35;overflow-wrap:anywhere; }
+
+/* Die höchste sichtbare Karte bestimmt auch die Höhe der übrigen Reihen. */
+.project-cards.vorhaben-grid { grid-auto-rows: 1fr; align-items: stretch; }
+.vorhaben-grid > .project-card-item {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  align-items: stretch;
+}
+main .vorhaben-grid button.project-card {
+  align-self: stretch;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}

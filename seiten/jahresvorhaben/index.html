@@ -10,7 +10,7 @@
 <link rel="stylesheet" href="bw-access-screen-v1.css">
 <link rel="stylesheet" href="bw-feedback-v19.css">
 <link rel="stylesheet" href="bw-kopfzeile-v72.css">
-<link rel="stylesheet" href="jahresvorhaben-v19-release-v24.css">
+<link rel="stylesheet" href="jahresvorhaben-v34.css">
 <style>@scope (#planBox) {:root{color-scheme:light;--green:#424d35;--border:#ccd0c4;--ink:#202619}
 *{box-sizing:border-box}
 body{margin:0;color:var(--ink);font:15px system-ui,sans-serif;background:#e6e9df url(bundeswehr-tarn-polygon.jpg) center/cover fixed}
@@ -164,7 +164,7 @@ button.initiative-bar{height:16px;box-sizing:border-box;line-height:1;text-align
       <div class="bw-header-mark"><img src="wappen.png" alt=""></div>
       <div>
         <p class="bw-brand"><span class="bw-brand-name" tabindex="0" aria-describedby="bw-brand-tooltip">BASIS</span><span class="bw-brand-tooltip" id="bw-brand-tooltip" role="tooltip">BASIS – Buchungs-, Ausbildungs-, Stammdaten- und Informationssystem</span> – Personal- und Ausbildungsübersicht 2. Kompanie</p>
-        <div class="bw-header-title-line"><h1 id="page-title">Jahresvorhaben</h1><small class="bw-header-version" title="Paketversion" hidden>V28</small></div>
+        <div class="bw-header-title-line"><h1 id="page-title">Jahresvorhaben</h1><small class="bw-header-version" title="Paketversion" hidden>V35</small></div>
         <div class="bw-header-account"><small id="bw-current-user" hidden role="status"></small><span class="bw-header-account-placeholder">Konto: Wird ermittelt<br>Rollen: —</span></div>
       </div>
     </div>
@@ -179,17 +179,17 @@ button.initiative-bar{height:16px;box-sizing:border-box;line-height:1;text-align
 
 <nav id="personal-nav" class="personal-nav" aria-label="Seitennavigation">
   <div id="personal-table-tabs" role="tablist" aria-label="Jahresvorhaben">
-    <button id="start" type="button" role="tab" aria-controls="content" aria-selected="true" aria-current="page">Offene Plätze</button>
-    <button id="vorhaben" type="button" role="tab" aria-controls="content" aria-selected="false" tabindex="-1">Vorhaben</button>
+    <button id="vorhaben" type="button" role="tab" aria-controls="content" aria-selected="true" aria-current="page">Vorhaben</button>
     <button id="listen" type="button" role="tab" aria-controls="content" aria-selected="false" tabindex="-1">Einschiffungsliste</button>
-  </div>
-<button id="plans" hidden>Planung</button><button id="templates" hidden>Vorlagen erstellen</button><button id="publicPlans" hidden>Öffentliche Ansicht</button></nav>
+<button id="plans" hidden>Planung</button><button id="templates" hidden>Vorlagen erstellen</button><button id="publicPlans" hidden>Öffentliche Ansicht</button>
+    <button id="start" type="button" role="tab" aria-controls="content" aria-selected="false" tabindex="-1">Offene Plätze</button>
+  </div></nav>
 <section id="planBox" hidden><button id="planRefresh">Planung neu laden</button><p id="planMessage" role="status"></p><div id="planContent"></div></section>
 <main>
 
 <p id="status" class="jahres-status" role="status"></p>
 <section id="pruefbericht" class="panel" role="alert" hidden></section>
-<section id="content" role="tabpanel" aria-labelledby="start"></section>
+<section id="content" role="tabpanel" aria-labelledby="vorhaben"></section>
 
 </main>
 <dialog id="roster-export-dialog" aria-labelledby="roster-export-title">
