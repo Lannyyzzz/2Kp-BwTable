@@ -231,7 +231,7 @@ header{flex-wrap:wrap;padding-right:24px}
       <div class="bw-header-mark"><img src="wappen.png" alt="Wappen"></div>
       <div>
         <p class="bw-brand"><span class="bw-brand-name" tabindex="0" aria-describedby="bw-brand-tooltip">BASIS</span><span class="bw-brand-tooltip" id="bw-brand-tooltip" role="tooltip">BASIS – Buchungs-, Ausbildungs-, Stammdaten- und Informationssystem</span> – Personal- und Ausbildungsübersicht 2. Kompanie</p>
-        <div class="bw-header-title-line"><h1 id="page-title">Anwesenheitsübersicht</h1><small class="bw-header-version" title="Paketversion" hidden>V17</small></div>
+        <div class="bw-header-title-line"><h1 id="page-title">Anwesenheitsübersicht</h1><small class="bw-header-version" title="Paketversion" hidden>V20</small></div>
         <div class="bw-header-account"><small id="bw-current-user" hidden role="status"></small><span class="bw-header-account-placeholder">Konto: Wird ermittelt<br>Rollen: —</span></div>
       </div>
     </div>
@@ -276,7 +276,9 @@ header{flex-wrap:wrap;padding-right:24px}
 </section>
 <section id="capacity" hidden><article class="availability"><h2>Verfügbarkeit suchen</h2>
 <form id="availability-form">
-<label>Zeitraum aus Vorhaben übernehmen<select id="capacity-initiative"><option value="">Zeitraum manuell auswählen</option><option value="" disabled>Noch keine Vorhaben verfügbar</option></select></label>
+<div class="dates"><fieldset><legend>Quellen</legend><label><input id="cap-bookings" type="checkbox" checked> Buchungen</label><label><input id="cap-projects" type="checkbox" checked> Vorhaben</label></fieldset>
+<label>Suche<input type="search" id="cap-query" autocomplete="off" placeholder="Bezeichnung oder Datum"></label></div>
+<label>Zeitraum übernehmen<select id="capacity-initiative"><option value="">Zeitraum manuell auswählen</option><option value="" disabled>Noch keine Vorhaben verfügbar</option></select></label>
 <div class="dates"><label>Von<input id="availability-from" type="date" required></label>
 <label>Bis (optional)<input id="availability-to" data-bw-date-anchor="#availability-from" type="date"></label></div>
 <details class="capacity-options"><summary>Zusätzliche Optionen</summary><fieldset><legend>Personen für gemeinsame Zeiträume</legend>
@@ -379,7 +381,7 @@ html[data-print-namensliste] body>#capacity-roster-paper{display:block!important
 <section id="capacity-roster-paper" aria-hidden="true"></section>
 <datalist id="timeline-names"></datalist>
 <dialog id="grummel-dialog" aria-label="Grummel Grummel Grummel!"><img src="grummel.png" alt="Grummel Grummel Grummel! Brückmann sitzt skeptisch und grummelnd im Bundeswehr-Feldanzug auf seinem Bürostuhl."><form method="dialog"><button aria-label="Schließen">×</button></form></dialog>
-<script src="bw-roster-xlsx-v1.js"></script><script src="./seatable-sdk-1.0.2.js"></script><script src="anwesenheitsuebersicht-v100-access-config-paket62-gruppenfreigabe-basis-v7-release-v10.js"></script><script src="account-label-v34.js"></script><script src="bw-role-resolution-v74.js"></script><script src="anwesenheitsuebersicht-v100-access-ladekarte-paket62-v74-gruppenfreigabe-basis-v7.js"></script>
+<script src="bw-roster-xlsx-v1.js"></script><script src="./seatable-sdk-1.0.2.js"></script><script src="anwesenheitsuebersicht-v100-access-config-paket62-gruppenfreigabe-basis-v7-release-v10.js"></script><script src="account-label-v34.js"></script><script src="bw-role-resolution-v74.js"></script><script src="anwesenheitsuebersicht-v100-access-ladekarte-paket62-v74-gruppenfreigabe-basis-v7.js?v=261218b"></script>
 <dialog id="glaeser-dialog" aria-label="Gaius Julius Gläser"><img src="glaeser.jpeg" alt="Gaius Julius Gläser als römischer Kaiser"><form method="dialog"><button aria-label="Schließen">×</button></form></dialog>
 
 <dialog id="bw-feedback-dialog" aria-labelledby="bw-feedback-heading">
@@ -404,4 +406,4 @@ html[data-print-namensliste] body>#capacity-roster-paper{display:block!important
 </dialog><script src="bw-feedback-v43.js"></script><script src="bw-links-v1.js"></script>
 </body>
 <script defer src="basis-release-header.js"></script>
-</html>
+<link rel="stylesheet" href="meldung.css?v=261218b"><script defer src="meldung.js?v=261218b" data-mode="read"></script></html>

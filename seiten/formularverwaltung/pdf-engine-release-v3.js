@@ -48,6 +48,7 @@ globalThis.formPdf=(()=>{
   async function fill(template,mappings,person,manual,moves={}){
     const doc=await PDFDocument.load(template,{updateMetadata:false});
     if(hasXfa(doc))throw Error('Diese dynamische XFA-Vorlage wird nicht unterstützt.');
+    basisSig.native(doc,true);
     const form=doc.getForm();
     const font=await doc.embedFont(StandardFonts.Helvetica);
     for(const field of form.getFields()){
@@ -112,7 +113,7 @@ globalThis.formPdf=(()=>{
     const validMoves=parsed?.moves===undefined||parsed.moves&&typeof parsed.moves==='object'&&
       !Array.isArray(parsed.moves)&&Object.entries(parsed.moves).every(([id,rect])=>/^\d+R\d*$/.test(id)&&
         Array.isArray(rect)&&rect.length===4&&rect.every(Number.isFinite)&&rect[2]>rect[0]&&rect[3]>rect[1]);
-    if(!validMoves||parsed?.version!==1||typeof parsed.pdfSha256!=='string'||!Array.isArray(parsed.mappings)||
+    if((parsed?.signatures!==undefined&&!basisSig.valid(parsed.signatures))||!validMoves||parsed?.version!==1||typeof parsed.pdfSha256!=='string'||!Array.isArray(parsed.mappings)||
       parsed.mappings.some(item=>!item||typeof item.label!=='string'||('nativeSize' in item&&typeof item.nativeSize!=='boolean')||!validTarget(item.target)||
         !['person','manual','fixed','related','record','query'].includes(item.source?.kind)||typeof item.source.key!=='string'||
         (['related','record'].includes(item.source.kind)&&typeof item.source.table!=='string')||

@@ -28,6 +28,7 @@ function qualificationLookup(records) {
   }
   return value=>items(value).flat(Infinity).map(item=>{
     const direct=byId.get(idOf(item));
+    if(typeof item==='object' && idOf(item))return direct;
     const text=qualificationText(typeof item==='number'?item:display(item));
     return direct || (text && (byNumber.get(text) || byName.get(text)));
   }).filter(Boolean);
@@ -57,7 +58,7 @@ function qualificationProfiles() {
       ...completedRecords.filter(record=>recordIds.has(record._id))]);
     const done=dedupe([
       ...findLessons(person['Absolvierte Unterrichte']),
-      ...records.flatMap(record=>findLessons(record.Unterricht).concat(findLessons(record.Nummer)))
+      ...records.flatMap(record=>ids(record.Unterricht).length?findLessons(record.Unterricht):findLessons(record.Nummer))
     ]);
     const doneIds=new Set(done.map(row=>row._id));
     const assignedModules=dedupe(findModules(person.Module));
@@ -120,7 +121,7 @@ function groupedLessons(heading,lessons,profile,fallback,offers=null,showLessonO
   const groups=new Map();
   const hideUnassigned=get('qualification-hide-unassigned').checked;
   for(const lesson of lessons) {
-    const modules=rows('Module').filter(module=>profile.moduleLessons.get(module._id)?.some(row=>row._id===lesson._id));
+    const modules=rows('Module').filter(module=>(!offers||profile.missingModules.some(m=>m.module._id===module._id))&&profile.moduleLessons.get(module._id)?.some(row=>row._id===lesson._id));
     if(!modules.length && hideUnassigned) continue;
     for(const module of modules.length ? modules : [null]) {
       const title=module ? qualificationLabel(module) : 'Ohne Modulzuordnung';

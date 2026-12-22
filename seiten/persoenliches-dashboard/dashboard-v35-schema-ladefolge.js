@@ -1,7 +1,7 @@
 const schema = {
   "Meldelisten": {
     "Listenname": ["0000", {}],
-    "Meldestelle": ["DIc1", {}],
+    "Meldestelle": ["DIc1", {"177788": "PersFw", "166773": "GeZi", "347685": "KEO", "697158": "KpChef", "376258": "KTF", "312422": "MatBew", "644799": "KpFw", "24743": "ARAA"}],
     "Meldepflichtige": ["hGe0", {}],
     "Hinweis": ["3Rxm", {}],
     "Melden bis": ["cFcI", {}]

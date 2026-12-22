@@ -86,7 +86,7 @@ globalThis.formQuerySource=(()=>{
         linkedPerson(record)
      }))};
    }
-   return {templates,load};
+   return {templates,load,projects:scopes.some(scope=>scope.has(sourceConfig.Vorhaben.grant)&&scope.has(sourceConfig['2Kp Personal'].grant))?()=>read('Vorhaben'):null};
  }
  return {rolesFor};
 })();

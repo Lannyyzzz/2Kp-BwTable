@@ -129,15 +129,16 @@ globalThis.formData=(()=>{
    return {
      queries:formQuerySource.rolesFor({matrixRows,definitions,person:{_id:matches[0].id},user,sdk,read}),
      can,read,people,roleOptions,templateRoles,mayUse,account:personName(matches[0]),roles:labels,
-     async checkUse(row){await currentTemplate(row);},
+     async checkUse(row){const fresh=await currentTemplate(row);if(versionText(fresh)!==versionText(row))throw Error('Vorlage geändert. Bitte neu öffnen.');},
      async add(name,file,value,roles=[]){
        if(!can('vorlagen-pflegen'))throw Error('Die Vorlagenpflege ist nicht freigegeben.');
        const selected=[...new Set(roles)];
        if(selected.some(id=>!roleOptions.some(role=>role.id===id)))
          throw Error('Mindestens eine Rolle ist für Formularverwaltung nicht verfügbar.');
-       const uploaded=await sdk.uploadFile({file});
-       if(!uploaded?.url)throw Error('BwTable hat den PDF-Upload nicht bestätigt.');
-       const payload={Vorlage:[uploaded],...(value===undefined?{}:{Zuordnung:value})};
+       const pack=file===null&&JSON.parse(value).kind==='basis-package-v1';
+       const uploaded=pack?null:await sdk.uploadFile({file});
+       if(!pack&&!uploaded?.url)throw Error('BwTable hat den PDF-Upload nicht bestätigt.');
+       const payload=pack?{Zuordnung:value}:{Vorlage:[uploaded],...(value===undefined?{}:{Zuordnung:value})};
        const {data}=await sdk.addRow({tableName:templateTable,rowData:{Name:name,...(selected.length?{}:payload)}});
        const rowId=data?.row?._id;
        if(!rowId)throw Error('Speicherung nicht bestätigt. Bitte vor einem erneuten Upload die Vorlagenliste prüfen.');

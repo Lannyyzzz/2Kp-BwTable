@@ -33,7 +33,7 @@ for seite in "${seiten[@]}"; do
     esac
     [ -f "$ordner/${referenz#./}" ] || melde "Referenz fehlt: $referenz"
   done < <(grep -ohE '(src|href)="[^"]+"' "$ordner/index.html" 2>/dev/null \
-    | sed -E 's/^[^=]*="//; s/"$//; s/#.*$//' | sort -u)
+    | sed -E 's/^[^=]*="//; s/"$//; s/[?#].*$//' | sort -u)
 
   while IFS= read -r datei; do
     while IFS= read -r skript; do

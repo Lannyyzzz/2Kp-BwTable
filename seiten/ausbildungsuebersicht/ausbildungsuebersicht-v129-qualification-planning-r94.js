@@ -143,12 +143,17 @@ function renderQualificationDemand(profiles,offers) {
   const groups=new Map();
   for(const entry of gaps.values()) {
     const {lesson,profiles}=entry;
-    const associated=rows('Module').filter(module=>profiles[0].moduleLessons.get(module._id)?.some(row=>row._id===lesson._id));
-    for(const module of associated.length ? associated : [null]) {
-      if(!module && hideUnassigned) continue;
-      const id=module?._id || 'unassigned';
-      if(!groups.has(id)) groups.set(id,{name:module ? qualificationLabel(module) : 'Ohne Modulzuordnung',entries:[]});
-      groups.get(id).entries.push(entry);
+    for(const profile of profiles){
+      const assigned=profile.missingModules.filter(m=>m.lessons.some(l=>l._id===lesson._id)).map(m=>m.module);
+      for(const module of assigned.length?assigned:[null]){
+        if(!module&&hideUnassigned)continue;
+        const id=module?._id||'unassigned';
+        if(!groups.has(id))groups.set(id,{name:module?qualificationLabel(module):'Ohne Modulzuordnung',entries:[]});
+        const entries=groups.get(id).entries;
+        let match=entries.find(x=>x.lesson._id===lesson._id);
+        if(!match){match={lesson,profiles:[]};entries.push(match)}
+        match.profiles.push(profile);
+      }
     }
   }
   const ordered=[...groups].sort(([id,a],[other,b])=>Number(id==='unassigned')-Number(other==='unassigned') || qualificationSort(a.name,b.name));

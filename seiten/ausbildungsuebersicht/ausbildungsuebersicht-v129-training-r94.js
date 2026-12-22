@@ -138,7 +138,7 @@ async function loadTable(tableName) {
           const choices=column?.data?.options ?? column?.options;
           const appointmentType=tableName==='Buchungen' && name==='Buchungsart'
             ? choices?.find(option=>String(option.id)===String(value?.id??value))?.name : undefined;
-          if(name==='Status'){
+          if(name==='Status'||(tableName==='Module'&&name==='Art')){
             const id=value?.id ?? value;
             row[name]=choices?.find(option=>String(option.id)===String(id))?.name ?? options[id] ?? value?.name ?? value?.display_value ?? value;
           }else if(personGroup){
@@ -160,7 +160,8 @@ async function loadTable(tableName) {
 function trainingRowVisible(table,row){
   if(!row)return false;
   if(table==='Buchungen')return trainingVisible(row);
-  if(table==='Module')return moduleAllowed(row._id);
+  if(table==='Module'||table==='Unterricht')return artAllowed(row,table);
+  if((table==='Feinplanung'||table==='Ausbildungen')&&!lessonsAllowed(row))return false;
   if(table==='Planen' && !bookingModulesAllowed(row))return false;
   if(!hasTrainingFilter && !trainingAccess?.moduleRestricted)return true;
   if(table!=='Feinplanung')return true;
@@ -347,7 +348,7 @@ function renderRoles(panel,person,onSave) {
   });
   panel.append(form);
 }
-const coreTables=['Buchungen','Module'];
+const coreTables=['Buchungen','Module','Unterricht'];
 const qualificationTables=['Feinplanung','Unterricht','2Kp Personal','Ausbildungen','Rollen'];
 const examTables=['Feinplanung','Unterricht','2Kp Personal','Ausbildungen'];
 const tableLoads=new Map();

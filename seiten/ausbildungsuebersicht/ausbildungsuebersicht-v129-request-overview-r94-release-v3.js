@@ -70,7 +70,7 @@ function normalizeExternalParticipants(value) {
 }
 
 function externalParticipantField(value) {
-  const label=node('label','Nicht angelegte Teilnehmer (Max Mustermann, Sibylle Mustermann, …)','fine-text-field');
+  const label=node('label','Nicht angelegte Teilnehmer (Max Mustermann 11545812, Sybille Musterfrau 10123453)','fine-text-field');
   const input=node('input');
   input.type='text';input.value=String(value ?? '');
   label.append(input);

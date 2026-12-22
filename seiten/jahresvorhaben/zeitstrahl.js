@@ -1,6 +1,7 @@
 (()=>{
 const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin'}).format(new Date());
 let calendarDate=new Date(today()+'T00:00:00Z'), mode='month',showInitiatives=true;
+try{showInitiatives=localStorage.getItem('basis-jv-abschnitt')!=='hidden'}catch{}
 const displayDate=new Intl.DateTimeFormat('de-DE',{timeZone:'UTC'}),hiddenTimelineKinds=new Set();
 const element=(tag,text,cls)=>Object.assign(document.createElement(tag),{textContent:text??'',className:cls||''});
 const formatCalendarRange=e=>displayDate.format(new Date(e.start))+' – '+displayDate.format(new Date(e.end));
@@ -19,14 +20,8 @@ const trainingStatusOptions = [
   {id:'565328',name:'Storniert',color:'#F4667C'}
 ];
 const trainingColors = new Map(trainingStatusOptions.map(({name,color}) => [name,color]));
-const hiddenInitiativeCategories = new Set(defaultHiddenInitiatives);
-try {
-  const saved = JSON.parse(localStorage.getItem('attendance-hidden-initiatives') ?? 'null');
-  if (Array.isArray(saved)) {
-    hiddenInitiativeCategories.clear();
-    saved.forEach(category => hiddenInitiativeCategories.add(category));
-  }
-} catch {}
+const hiddenInitiativeCategories = new Set();
+try { for(const key of JSON.parse(localStorage.getItem("basis-jv-kategorien")||"[]"))if(typeof key==="string"&&!key.startsWith("kat:"))hiddenInitiativeCategories.add(key); } catch {}
 
 function holidayDates(year) {
   const a = year % 19;
@@ -51,7 +46,7 @@ function initiativeTooltip(event) {
 }
 const initiativeStatusKey = event => 'Ausbildung · ' + event.status;
 
-window.yearTimeline=(host,projects,assignments,ports,linkedIds,open,trainingRows)=>{
+window.yearTimeline=(host,projects,assignments,ports,linkedIds,open,trainingRows,categoryOptions=[],currentCategory="Alle")=>{
  host.className='yearTime';host.innerHTML=`<div class="toolbar"><label>Ansicht <select id="timeline-mode"><option value="month">Monat</option><option value="week">Woche</option></select></label><button id="timeline-today">Heute</button><button id="prev-month">Voriger Monat</button><h2 id="month-title"></h2><button id="next-month">Nächster Monat</button></div>
 <p class="muted">Rote Linie: heute · Grau: Wochenende · Beige: Feiertag in Niedersachsen</p>
 <div class="toolbar"><div id="initiative-options" class="timeline-legend" role="group" aria-label="Vorhaben-Zeitstrahlen"></div></div>
@@ -60,12 +55,12 @@ window.yearTimeline=(host,projects,assignments,ports,linkedIds,open,trainingRows
  const byId=id=>host.querySelector('#'+id),timelineMode=byId('timeline-mode');
  timelineMode.value=mode;
  const datePart=v=>String(v||'').slice(0,10);
- const initiativeUnits=[...new Set(projects.map(r=>annualUnitCategory(r.Einheit)))];
+ const initiativeUnits=[...new Set([...categoryOptions,...projects.map(r=>projectKindName(r.Kategorie))])];
  const harborEvents=annualHarborEvents(projects,ports,linkedIds);
  const annual=annualInitiativeEvents(projects,assignments,linkedIds).map(e=>({...e,sourceLabel:'Vorhaben'}));
  let trainingEvents;
-  trainingEvents = trainingRows.filter(row => !['in planung','storniert','stoniert'].includes(String(row.Status ?? '').trim().toLowerCase()))
-    .flatMap(row => bookingInitiativeCategories(row).map(category=>({
+  trainingEvents = trainingRows.filter(row => !['storniert','stoniert'].includes(String(row.Status ?? '').trim().toLowerCase()))
+    .flatMap(row => ['kat:ARAA'].map(category=>({
       id:row._id,title:String(row.Ausbildungsbezeichnung ?? '').trim() || 'Ausbildung ohne Bezeichnung',
       category,start:datePart(row.Beginn),end:datePart(row.Ende || row.Beginn),
       personIds:linkedIds(row,'Teilnehmer'),status:row.Status || 'Ohne Status',
@@ -79,10 +74,11 @@ function visibleInitiativeCategories() {
   return allInitiativeCategories().filter(category => !hiddenInitiativeCategories.has(category.id));
 }
 function allInitiativeCategories(){
-  const categories=new Map(initiativeCategories.map(row=>[row.id,row]));
+  const categories=new Map();
   const colors=['#385e6f','#806c39','#62774f','#7a4c5d','#427d70'];
-  for(const [index,id] of initiativeUnits.entries())if(!categories.has(id))
-    categories.set(id,{id,label:id,color:colors[index%colors.length]});
+  for(const [index,id] of initiativeUnits.entries())if(currentCategory==="Alle"||id===currentCategory)
+    categories.set('kat:'+id,{id:'kat:'+id,label:id,color:colors[index%colors.length]});
+  for(const e of trainingEvents)if(!categories.has(e.category))categories.set(e.category,{id:e.category,label:'Ausbildung · '+e.category,color:e.color});
   return [...categories.values()];
 }
 function makeTimelineLegendToggle(key,definition,pressed,toggle) {
@@ -100,17 +96,18 @@ function makeTimelineLegendToggle(key,definition,pressed,toggle) {
 
 function renderInitiativeOptions(container=byId('initiative-options')) {
   if(!container)throw Error('Das Seitenelement initiative-options fehlt. Bitte das vollständige Anwesenheitspaket hochladen.');
-  container.replaceChildren(...allInitiativeCategories().map(category=>makeTimelineLegendToggle(
+  container.replaceChildren(...allInitiativeCategories().filter(c=>!c.id.startsWith('kat:')).map(category=>makeTimelineLegendToggle(
     category.id,category,!hiddenInitiativeCategories.has(category.id),()=>{
       if(hiddenInitiativeCategories.has(category.id))hiddenInitiativeCategories.delete(category.id);
       else hiddenInitiativeCategories.add(category.id);
       try {
-        localStorage.setItem('attendance-hidden-initiatives',JSON.stringify([...hiddenInitiativeCategories]));
+        localStorage.setItem('basis-jv-kategorien',JSON.stringify([...hiddenInitiativeCategories]));
       } catch {}
       renderTimeline();
       [...container.children].find(button=>button.dataset.legendKey===category.id)?.focus();
     }
   )));
+
 }
 
 function openInitiativeDetails(events) {
@@ -186,7 +183,7 @@ function openInitiativeDetails(events) {
   toggle.setAttribute('aria-controls','initiative-timeline-section');
   toggle.addEventListener('click',()=>{
     showInitiatives=!showInitiatives;
-    try {localStorage.setItem('attendance-initiative-section',showInitiatives?'visible':'hidden');} catch {}
+    try {localStorage.setItem('basis-jv-abschnitt',showInitiatives?'visible':'hidden');} catch {}
     renderTimeline();
     byId('timeline-grid').querySelector('.initiative-heading-toggle')?.focus();
   });

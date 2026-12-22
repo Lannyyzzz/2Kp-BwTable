@@ -261,10 +261,19 @@ function boardColumns(person){
    const details=[row.Art,range(row.Datum),row.Ort];
    return overviewItem(title,details,()=>preview(title,[...details,row.Autor],row.Text,row.Datei));
  });
- const reports=(tables.Meldelisten||[]).filter(row=>ownDashboardReport(row,person)).sort((a,b)=>
-   ascending(a['Melden bis']||'9999',b['Melden bis']||'9999')||ascending(a.Listenname,b.Listenname))
-   .map(row=>dashboardReportCard(row,person));
- const reportCard=datasetCard('Meine Meldelisten',reports,['Meldelisten'],'Keine offenen Meldelisten für dich.');
+ const stations=new Map();
+ for(const row of (tables.Meldelisten||[]).filter(row=>ownDashboardReport(row,person)).sort((a,b)=>
+   ascending(a['Melden bis']||'9999',b['Melden bis']||'9999')||ascending(a.Listenname,b.Listenname))){
+   const key=reportValue(row.Meldestelle);
+   if(!stations.has(key)){
+    const col=node('section',undefined,'basis-meldestelle');
+    col.append(node('h4',key));stations.set(key,col);
+   }
+   stations.get(key).append(dashboardReportCard(row,person));
+ }
+ const grid=node('div',undefined,'basis-meldelisten');
+ grid.append(...[...stations.keys()].sort((a,b)=>a.localeCompare(b,'de')).map(k=>stations.get(k)));
+ const reportCard=datasetCard('Meine Meldelisten',stations.size?[grid]:[],['Meldelisten'],'Keine offenen Meldelisten für dich.');
  if(dashboardReportStatus)reportCard.insertBefore(pending(dashboardReportStatus),reportCard.children[1]);
  columns.append(datasetCard('Wichtige Informationen',information,['Informationen'],'Keine für dich relevanten Informationen.'),reportCard);
  return columns;

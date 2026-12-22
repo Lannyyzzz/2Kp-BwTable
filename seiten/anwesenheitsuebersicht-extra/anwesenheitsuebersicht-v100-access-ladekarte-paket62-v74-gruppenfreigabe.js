@@ -83,7 +83,7 @@
       document.body.dataset.bwDiagnostics='allowed';
       const panel=document.getElementById('bw-sdk-debug');if(panel)panel.hidden=false;
     }
-    globalThis.bwAccess={external:fallback,user,guest,admin,personId:person?._id,team:new Set(ownTeam),ledTeam:new Set(ledTeam),hasUnit:value=>allowedUnits.has(normalize(value)),hasBase:code=>baseCapabilities.has(code),has:code=>capabilities.has(code)};
+    globalThis.bwAccess={sdk,external:fallback,user,guest,admin,personId:person?._id,team:new Set(ownTeam),ledTeam:new Set(ledTeam),hasUnit:value=>allowedUnits.has(normalize(value)),hasBase:code=>baseCapabilities.has(code),has:code=>capabilities.has(code)};
     for(const [code,feature] of Object.entries(config.features)){
       if(capabilities.has(code) || !feature.selectors?.length)continue;
       document.head.append(Object.assign(document.createElement('style'),{textContent:feature.selectors.join(',')+'{display:none!important}'}));
@@ -109,7 +109,7 @@
           reject(Error(file+' · '+(event.message || 'Seitenskript abgebrochen.')));
         }
       };
-      script.src=file;
+      script.src=file+(file.includes('?')?'&':'?')+'v=261218b';
       script.onload=()=>{cleanup();resolve();};
       script.onerror=()=>{cleanup();reject(Error(file+' konnte nicht geladen werden.'));};
       window.addEventListener('error',onError,true);

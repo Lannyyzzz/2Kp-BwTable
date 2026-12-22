@@ -344,26 +344,26 @@ $('save-functions').onclick=async()=>{
 };
 let liveTrainingChoices=new Map();
 let trainingChoicesFallback=true;
-let liveModules=null;
-const visibilityKey=id=>'modulsicht-'+Array.from(new TextEncoder().encode(id),b=>b.toString(16).padStart(2,'0')).join('');
-const hiddenKey=key=>key.replace('modulsicht-','modulaus-');
-function moduleChecked(codes,key){
- return !codes.includes(hiddenKey(key))&&(!codes.some(c=>c.startsWith('modulsicht-'))||codes.includes(key))
+const artKey=name=>'artsicht-'+Array.from(new TextEncoder().encode(name.trim().toLowerCase()),b=>b.toString(16).padStart(2,'0')).join('');
+const hiddenKey=key=>key.replace('artsicht-','artaus-');
+const moduleChecked=(codes,key)=>key===artKey('Test')?codes.includes(key):!codes.includes(hiddenKey(key));
+const liveModules={};
+function installArts(names){
+ for(const name of names)if(name?.trim())liveModules[artKey(name)]=name.trim();
 }
+installArts(Object.values(basisArtOptions).flatMap(Object.values));
 async function loadModules(){
- liveModules=null;
- const names={};
- for(let start=0;;start+=100){
-  const {data}=await withDeadline(sdk.listRows({tableName:'Module',start,limit:100}),'Module');
-  if(!Array.isArray(data?.results))throw Error('Lesefreigabe prüfen');
-  for(const row of data.results){
-   const name=row.Bezeichnung??row['0000'];
-   if(!row._id||!name)throw Error('Bezeichnung fehlt');
-   names[visibilityKey(row._id)]=String(name)
-  }
-  if(data.results.length<100)break
- }
- liveModules=names
+ const sets=await Promise.all(Object.entries(basisArtOptions).map(async([tableName,fallback])=>{
+  try{
+   const {data}=await withDeadline(sdk.listRows({tableName,start:0,limit:1}),tableName);
+   const col=data.metadata?.find(c=>c.name==='Art'||c.key==='M3P6');
+   const opts=col?.data?.options??col?.options;
+   if(opts?.length)return opts.map(o=>o.name);
+  }catch{}
+  return Object.values(fallback);
+ }));
+ for(const k of Object.keys(liveModules))delete liveModules[k];
+ installArts(sets.flat());
 }
 async function loadTrainingChoices(){
   const {data}=await withDeadline(sdk.listRows({tableName:'Buchungen',start:0,limit:1}),'Ausbildungsfilter');
@@ -578,7 +578,7 @@ function units(){
 }
 function validCodes(codes,pages){
   const known=new Set(pages.flatMap(page=>matrixFeatureCodes[normalizeAssistantPage(page)] || []));
-  return codes.every(code=>code==='keine' || known.has(code) || (pages.includes('Ausbildungsübersicht') && (/^modul(sicht|aus)-[0-9a-f]+$/.test(code)||isTrainingChoiceCode(code) || !!parseRequestPersonCode(code))) || (pages.some(page=>pagesWithUnits.includes(page)) && !!unitName(code)));
+  return codes.every(code=>code==='keine' || known.has(code) || (pages.includes('Ausbildungsübersicht') && (/^(?:art|modul)(sicht|aus)-[0-9a-f]+$/.test(code)||isTrainingChoiceCode(code) || !!parseRequestPersonCode(code))) || (pages.some(page=>pagesWithUnits.includes(page)) && !!unitName(code)));
 }
 function isTrainingChoiceCode(code){
   return trainingFilterFields.some(def=>code.startsWith(def.prefix+'id:') && code.length>(def.prefix+'id:').length);
@@ -593,8 +593,10 @@ function requestScopeName(code){
 function functionGroup(code,page){
   if(code.startsWith('statistik-'))return 'Statistiken';
   if(page===assistantPage && (code==='abfragen'||code.startsWith('personal-')&&!code.startsWith('personal-quelle-')&&!code.startsWith('personal-vorlagengruppe-')))return 'Datenabfragen';
-if(code.startsWith('modulsicht-'))return 'Ausbildungsfilter · Module';
-  if(page===assistantPage && code.startsWith('personal-quelle-'))return 'Datenquellen';
+if(code.startsWith('artsicht-'))return 'Ausbildungsfilter · Art';
+  if((page===assistantPage||page==='Dashboard')&&Object.hasOwn(basisSourceNames,code))return 'Datenquellen';
+  if(page==='Dashboard'&&code.startsWith('arbeitsbereich-'))return 'Arbeitsbereich';
+  if(page===assistantPage&&code.startsWith('personal-quelle-'))return 'Frühere Datenquellen';
   if(page===assistantPage && code.startsWith('personal-vorlagengruppe-'))return 'Vorlagengruppen';
   const action=/^anfrage-personen-(sehen|buchen)[-:]/.exec(code)?.[1];
   if(page==='Ausbildungsübersicht' && action)return requestScopeGroups[action];
@@ -618,7 +620,7 @@ function functionRows(page,codes){
   const features={...matrixFeatureCatalog[page],...catalogDescriptions[page]};
   if(page==='Ausbildungsübersicht'){
     for(const key of Object.keys(features))if(key.startsWith('modulsicht-'))delete features[key];
-    for(const [key,name] of Object.entries(liveModules??basisModuleNames))features[key]='Modul '+name+' · Haken entfernen, um es für diese Rolle auszublenden.';
+    for(const [key,name] of Object.entries(liveModules))features[key]='Zeigt **Module** und **Unterrichte** der Art **'+name+'** sowie zugehörige Buchungen.'+(name==='Test'?' Standardmäßig **ausgeblendet**.':'');
     for(const key of oldTrainingCodes.keys())delete features[key];
     Object.assign(features,Object.fromEntries(liveTrainingChoices));
     for(const key of codes.filter(isTrainingChoiceCode))features[key] ??= 'Gespeicherte Option aus Buchungen';
@@ -642,13 +644,11 @@ function functionRows(page,codes){
 }
 function changeFunctionCode(codes,pages,code,checked){
   const next=new Set(codes.filter(code=>code!=='keine'));
-  if(code.startsWith('modulsicht-')){
-   if(!liveModules)return codes;
-   if(codes.some(k=>k.startsWith('modulsicht-'))){
-    for(const k of Object.keys(liveModules))if(!moduleChecked(codes,k))next.add(hiddenKey(k));
-    for(const k of codes)if(k.startsWith('modulsicht-'))next.delete(k)
-   }
-   if(checked)next.delete(hiddenKey(code));else next.add(hiddenKey(code));
+  if(code.startsWith('artsicht-')){
+   for(const k of codes)if(/^modul(sicht|aus)-/.test(k))next.delete(k);
+   next.delete(code);next.delete(hiddenKey(code));
+   if(code===artKey('Test')&&checked)next.add(code);
+   if(code!==artKey('Test')&&!checked)next.add(hiddenKey(code));
    return next.size?[...next]:['keine']
   }
   const aliases=Object.assign({},...pages.map(page=>matrixRuntimeRules[page]?.aliases || {}));
@@ -664,7 +664,12 @@ function changeFunctionCode(codes,pages,code,checked){
   return [...next];
 }
 function markCatalogTerms(host,text){
-  const parts=String(text ?? '').split(/(\*\*[^*]+\*\*|„[^“]+“|`[^`]+`)/);
+  let value=String(text??'');
+  if(!/\*\*|„|`/.test(value)){
+    let n=0;
+    value=value.replace(/(?<![\p{L}\d])(?:nur eigene|eigene Einträge|alle Personen|öffentliche Ansicht|lesend|schreibgeschützt|Handlungsbedarf|Rollenvorschau|Zeitstrahl|Vorhabenkategorien|Vorhaben|Einschiffungslisten|Meldelisten|Systemdiagnose|Statistik|Spalten|Verlinkungen|Dashboard|Abfrage-Assistent|Vorlagen|Ausbildungsanfragen|Buchungen|Ausbildungsübersicht|Planung|Funktionen|Berechtigungen|Erstellen|Bearbeiten|Anlegen|Löschen|Freigeben|Exportieren|Anzeigen|Entfernen|Stornieren|Öffnen|Speichern|Lesen|Ansehen|Pflegen|Drucken|Duplizieren|Buchen|Genehmigen|Ablehnen|Ändern)(?![\p{L}\d])/giu,m=>n++<2?'**'+m+'**':m);
+  }
+  const parts=value.split(/(\*\*[^*]+\*\*|„[^“]+“|`[^`]+`)/);
   for(const part of parts){
     const marked=part.startsWith('**') && part.endsWith('**');
     const quoted=part.startsWith('„') && part.endsWith('“') || part.startsWith('`') && part.endsWith('`');
@@ -687,7 +692,6 @@ function catalogName(page,code){
     return scopeNames[scoped[2]]+' · '+requestPersonActions[scoped[1]];
   }
   if(liveModules&&Object.hasOwn(liveModules,code))return liveModules[code];
-  if(Object.hasOwn(basisModuleNames,code))return basisModuleNames[code];
   if(isTrainingChoiceCode(code))return liveTrainingChoices.get(code)?.split(': ').slice(1).join(': ') || 'Gespeicherter Filterwert';
   if(unitName(code))return unitName(code);
   if(code==='anfragen')return page==='Raummanagement'?'Raumbuchung beantragen':'Ausbildungsanfrage erstellen';
@@ -713,8 +717,8 @@ function paintChoices(host,pages,codes,change,{query='',disabled=false,showPage=
     if(change && showTrainingNote){
       const note=doc.createElement('p');
       note.className='function-note';
-      note.textContent=(liveModules?'Module sind standardmäßig sichtbar. Abwählen blendet sie für diese Rolle aus. Andere Rollen können sie weiterhin freigeben. ':'Modulauswahl gesperrt. Leserechte für Module und Bezeichnung prüfen. ')+(codes.some(k=>k.startsWith('modulsicht-'))?'Alte Positivliste aktiv. Die erste Änderung der Modulhaken stellt sie auf Ausschlüsse um. ':'')+'Planungsstatus und Buchbarkeit müssen gemeinsam zutreffen. Mehrere Werte derselben Gruppe sind Alternativen.'
-        +(trainingChoicesFallback?' Für fehlende Spalten aus Buchungen wird die mitgelieferte Auswahl angezeigt.':'');
+      markCatalogTerms(note,'**Art** gilt gemeinsam für Module und Unterrichte. Alle Arten außer **Test** sind zunächst sichtbar. Eine weitere Rolle kann eine abgewählte Art freigeben. **Planungsstatus** und **Buchbarkeit** müssen gemeinsam zutreffen.');
+      if(trainingChoicesFallback)note.append(' Für fehlende Spalten aus Buchungen wird die mitgelieferte Auswahl angezeigt.');
       fragment.append(note);
     }
   }
@@ -760,9 +764,9 @@ function paintChoices(host,pages,codes,change,{query='',disabled=false,showPage=
       if(change && !code)row.insertCell().textContent='—';
       if(change && code){
         const cell=row.insertCell(),input=doc.createElement('input');
-        input.type='checkbox';input.checked=code.startsWith('modulsicht-')?moduleChecked(codes,code):effective.has(code);
+        input.type='checkbox';input.checked=code.startsWith('artsicht-')?moduleChecked(codes,code):effective.has(code);
         implied=!codes.includes(code) && (gate[code] || []).some(child=>effective.has(child));
-        input.disabled=disabled || implied || (code.startsWith('modulsicht-')&&!liveModules);
+        input.disabled=disabled || implied;
         input.setAttribute('aria-label',[title,code,description.replaceAll('**','')].filter(Boolean).join(' · '));
         input.dataset.functionKey=section.page+'/'+code;
         input.onchange=()=>change(changeFunctionCode(codes,assignmentPages,code,input.checked));
@@ -774,7 +778,7 @@ function paintChoices(host,pages,codes,change,{query='',disabled=false,showPage=
         const name=doc.createElement('strong');name.className='catalog-name';name.textContent=title;nameCell.append(name);
         key.className='catalog-key';
       }
-      if(code)nameCell.append(key);
+      if(code&&liveModules[code]){if(!title)nameCell.append(liveModules[code]);}else if(code)nameCell.append(key);
       const what=row.insertCell();
       markCatalogTerms(what,description);
       if(!code){
@@ -807,7 +811,7 @@ const guidedSubpages={
     ['Offene Plätze','jv-start'],
     ['Vorhabenkarten','jv-vorhaben'],
     ['Einschiffungslisten','jv-listen'],
-    ['Vorhabenzeitstrahl unter den Karten','jv-zeitstrahl'],
+    ['Zeitstrahl über den Vorhabenkarten','jv-zeitstrahl'],
     ['Filter Handlungsbedarf','jv-handlungsbedarf'],
     ['Nur eigene Verpflegung, Anreise und Kommentar bearbeiten','jv-eigene-angaben'],
     ['Öffentliche Planungsansicht','planung-ansehen'],
@@ -857,7 +861,7 @@ const guidedSubpages={
   ],
   KTF:[['Zugang und Personenkreis','seite ktf-einsehen ktf-alle-personen'],['Pflege','ktf-bearbeiten'],['Persönliche Ansicht','ktf-persoenlich-erweitert'],['Feedback','feedback-senden']],
   Kalenderübersicht:[['Kalenderübersicht','seite kalender-monatsansicht kalender-quellenwahl']],
-  Dashboard:[['Persönliches Dashboard','seite'],['Dienste','offene-wachdienste wachantrag-stellen']],
+  Dashboard:[['Persönliches Dashboard','seite'],['Arbeitsbereich','arbeitsbereich-ansehen arbeitsbereich-bearbeiten'],['Datenquellen',basisSourceKeys],['Dienste','offene-wachdienste wachantrag-stellen']],
   Wachplan:[
     ['Seitenweite Einstellungen','seite'],['Startseite','wachplan-ansehen wachdienst-zuweisen wachdienst-aendern'],
     ['Bedarf planen','wachbedarf-ansehen wachbedarf-anlegen wachbedarf-entfernen'],
@@ -874,7 +878,7 @@ const guidedSubpages={
   Verwaltung:[['Seitenzugang','seite verwaltung-vollzugriff'],['Datensätze löschen','datensaetze-loeschen'],['Ausbilder zuordnen','ausbilder-zuordnen'],['Zugehörigkeit zuordnen','zugehoerigkeit-zuordnen'],['To-do','todo-ansehen todo-anlegen todo-status todo-bearbeiten todo-loeschen'],['Feedback-Eingang','feedback-eingang feedback-status'],['Zugriffsmatrix','seite zugriffsmatrix-verwalten feedback-senden']],
   'Abfrage-Assistent':[
     ['Abfragen','seite abfragen personal-export personal-bearbeiten personal-vorlagen-laden personal-vorlagen-speichern personal-vorlagen-aktualisieren'],
-    ['Datenquellen','personal-quelle-2kp-personal personal-quelle-einschiffungslisten personal-quelle-hafenplanung personal-quelle-personaluebersicht personal-quelle-feinplanung personal-quelle-ausbildungen personal-quelle-buchungen'],
+    ['Datenquellen',basisSourceKeys],
     ['Vorlagengruppen','personal-vorlagengruppe-allgemein personal-vorlagengruppe-personal personal-vorlagengruppe-ausbildung personal-vorlagengruppe-ktf personal-vorlagengruppe-material'],
     ['Feedback','feedback-senden']
   ],
@@ -1162,7 +1166,7 @@ function reviewCodes(row,page){
   const raw=definitionCodes(row,page);
   const known=new Set(matrixFeatureCodes[page] || []);
   const compatible=code=>known.has(code) || (pagesWithUnits.includes(page) && !!unitName(code))
-    || (page==='Ausbildungsübersicht' && (/^modul(sicht|aus)-[0-9a-f]+$/.test(code)||isTrainingChoiceCode(code) || !!parseRequestPersonCode(code)));
+    || (page==='Ausbildungsübersicht' && (/^(?:art|modul)(sicht|aus)-[0-9a-f]+$/.test(code)||isTrainingChoiceCode(code) || !!parseRequestPersonCode(code)));
   // Administrator already receives every base feature. Explicitly configured scope filters can still apply.
   const explicit=raw.map(code=>page==='Ausbildungsübersicht'?canonicalTrainingCode(code):code);
   const base=isAdministrator?[...known,...explicit.filter(code=>!known.has(code))]:explicit;

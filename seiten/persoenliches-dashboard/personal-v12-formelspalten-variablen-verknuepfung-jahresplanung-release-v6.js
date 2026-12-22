@@ -735,7 +735,9 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
     for (let start=0;;) {
       const data=checked(await sdk.listRows({tableName:physicalSource(table),start,limit:100}));
       if (!Array.isArray(data?.results)) throw Error('Leserechte für „'+table+'“ prüfen.');
-      if (Array.isArray(data.metadata) && data.metadata.length) columns=data.metadata;
+      const live=[data.metadata,data.metadata?.columns,data.columns,data.table?.columns].find(cols=>Array.isArray(cols)&&cols.length&&cols.some(c=>c?.key&&c.name&&c.type));
+      if(live)columns=live.filter(c=>c?.key&&c.name&&c.type);
+      else if(data.metadata&&Object.keys(data.metadata).length&&!columns.length)throw Error('Spalteninformationen unvollständig. Bitte aktualisieren.');
       tableId??=data.table_id??data.table?._id??data.table?.id;
       rows.push(...data.results);
       if (data.results.length<100) return {rows,columns,tableId};
@@ -746,7 +748,8 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
     if(field.joined)return row.joinedRaw?.[field.key];
     return Object.hasOwn(row,field.name) ? row[field.name] : row[field.key];
   }
-  function buildFields(table, metadata) {
+  const personnelFields={"0000": ["Name", "text"], "j3t1": ["Vorname", "text"], "5VXY": ["DGrad", "single-select"], "K1G0": ["PersNr", "text"], "eIXB": ["Einheit", "single-select"], "fJfe": ["Teileinheit", "single-select"], "GkJ4": ["Fachbereich", "single-select"], "499t": ["BET 424", "checkbox"], "X2cC": ["DP-ID", "text"], "Ur6l": ["Status", "single-select"], "WO75": ["DE", "date"], "x12k": ["PK", "text"], "g6zm": ["DZE", "date"], "OsDg": ["BFD", "date"], "7nl4": ["PST kurz", "text"], "21s3": ["PSt lang", "text"], "MXCL": ["TSK/OrgBer", "single-select"], "p5mX": ["UTB", "single-select"], "9Y16": ["BVA", "single-select"], "szGM": ["Familienstand", "single-select"], "2xd2": ["Geschlecht", "single-select"], "58ga": ["Kdrg an", "text"], "pcWw": ["Bemerkungen PersFw", "text"], "A1iF": ["BDV", "single-select"], "2L8C": ["Gültigkeit BDV", "date"], "H4B1": ["Status 90/5", "text"], "oNNa": ["Fw/Offz/A7 seit", "text"], "5vF1": ["Kaltstartakte", "checkbox"], "Nzfs": ["TelNr Mobil", "text"], "1fKO": ["TelNr Festnetz", "text"], "PCE2": ["KFZ-Kennzeichen", "text"], "N5r6": ["Strasse", "text"], "n79n": ["HausNr", "text"], "YG7w": ["PLZ", "text"], "qCdp": ["Ort", "text"], "pS5O": ["TG", "single-select"], "fxV7": ["Vergleich", "text"], "uY5e": ["Geprüft Schießen", "single-select"], "wxXD": ["Datum Schießen P-ES-6 (WÜ)", "date"], "XL0h": ["Wertung P-ES-6 (WÜ)", "single-select"], "L1tN": ["Datum Schießen G-ES-7 (WÜ)", "date"], "6OIW": ["Wertung Schießen G-ES-7 (WÜ)", "single-select"], "8poe": ["Datum Schießen G-S-3", "date"], "7r0p": ["Wertung G-S-3", "single-select"], "DWit": ["Geprüft BFT", "single-select"], "4YVB": ["Datum Abnahme BFT", "date"], "kiTT": ["Sprinttest", "number"], "xP00": ["Klimmhang", "number"], "f74n": ["1000m Lauf", "number"], "J07s": ["Geprüft ABC", "single-select"], "53iP": ["Datum Ausbildung BAS 0-4", "date"], "43WQ": ["Datum Aufsetzen Schutzmaske", "date"], "8bhL": ["Geprüft Marsch", "single-select"], "sFSa": ["Datum Marsch", "date"], "F1M7": ["Kilometer", "single-select"], "huA1": ["Zeit (in Min)", "number"], "IVjV": ["Geprüft Schwimmen", "single-select"], "Lu6X": ["Datum 100m", "date"], "9YE6": ["Zeit 100m", "number"], "7tzS": ["Datum 200m", "date"], "1rHU": ["Zeit 200m", "number"], "9N6s": ["Geprüft EEH-A", "single-select"], "4oP1": ["EEH-A gültig bis", "date"], "Q91X": ["Wachausb Theorie", "date"], "Pan1": ["Wachausb Praxis", "date"], "uW29": ["Größe Gefechtshelm", "single-select"], "lElg": ["IHF Gefechtshelm", "date"], "wUS1": ["SN (nur letzte 8 Ziffern)", "text"], "59A1": ["Größe ABC-Maske", "single-select"], "v2mj": ["IHF ABC-Maske", "date"], "i9Uf": ["Maskenbrille", "single-select"], "hPfF": ["Dichtigkeitsprüfung Stufe 2", "date"], "NuRt": ["Schutzfaktor (Partikel/cm³)", "number"], "geLl": ["Größe Gläser", "single-select"], "9RYS": ["Herstellungsdatum Gläser", "date"], "Um03": ["EEH-B (gültig bis)", "date"], "2l3d": ["SSichA", "multiple-select"], "yt86": ["Zusatz ATN", "multiple-select"], "BYoi": ["DFE Klasse", "multiple-select"], "neai": ["Fahrzeugmuster", "multiple-select"], "JfFO": ["Klasse C1E (bis)", "date"], "t8Yw": ["Klasse CE (bis)", "date"], "OH0M": ["Letzte WB für Ladungssicherung PKW", "date"], "jWvw": ["Letzte WB für Ladungssicherung Transporter (3J/4h)", "date"], "5Lt6": ["Letzte WB für Ladungssicherung LKW (3J/16h)", "date"], "0qWw": ["Nassausbildung MRS", "date"], "xQ5n": ["ÜBLtr", "date"], "0j4t": ["Rettungsschwimmer", "date"], "fYIR": ["Muttersprachen", "multiple-select"], "mAHn": ["Sonstige SLP", "single-select"], "Pb26": ["Einsatzklar Zahl", "number"], "Z4R3": ["Fachlich Einsatzklar", "single-select"], "h97S": ["SU_Aufbau", "number"], "DKIF": ["SU_Abbau", "number"], "wxhB": ["SU_Anspruch", "number"], "2jB2": ["SU_Buchungen", "text"], "vS3N": ["Sonstige SLP Wert", "text"], "UbQK": ["Sprachschulausbildung", "multiple-select"], "UglM": ["SLP", "text"], "0s6g": ["Geburtsdatum", "date"], "qqle": ["Alter dieses Jahr", "number"], "4tt5": ["Auszeichnung Seefahrt", "multiple-select"], "7Q49": ["SÜ", "single-select"], "SZca": ["Zulage", "text"], "MxLP": ["Erste Seefahrt", "date"], "0hNV": ["Auf DP seegehend", "date"], "R853": ["Benutzerdaten", "text"], "3mYW": ["Unterbrechung auf DP", "text"], "oAA0": ["Seefahrtsabzeichen", "single-select"], "z78k": ["Auf DP Führungsdienst", "date"], "m0WF": ["Führungsdienst", "single-select"], "Os86": ["Kp-Zugehörigkeit", "date"], "9UG5": ["I-ABU", "text"], "L1Lq": ["II-ABU", "text"], "H031": ["letzte PBU", "text"], "y7b7": ["nächste PBU", "text"], "nrxA": ["VglGrp", "single-select"], "8Lgc": ["BU Bemerkung", "text"], "e346": ["Zugehörigkeit", "single-select"], "TNei": ["Verfügbar", "single-select"], "q3gd": ["DG_Grp", "single-select"], "K7yG": ["inaktiv", "date"], "o91M": ["E-Mail", "email"], "KNx8": ["Mail_ZgFhr", "email"], "f9wL": ["Online-Modul EEH-A", "single-select"], "k69X": ["EEH-A Datum Praktische Ausbildung", "date"], "89QM": ["Wachausb AGSHP", "date"], "25UT": ["AGSHP Bediener", "checkbox"], "hhU7": ["nSAK ATN", "multiple-select"]};
+  function buildFields(table, metadata, rows=[]) {
     const knownFields=schema[table]??[];
     const fallback=new Map(knownFields.map(field=>[field.key,field]));
     const fallbackByName=new Map(knownFields.map(field=>[field.name,field]));
@@ -760,11 +763,14 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
     return new Map((metadata.length ? metadata : knownFields).map(field => {
       const known=fallback.get(field.key)??fallbackByName.get(field.name);
       const choices=field.data?.options ?? field.options ?? known?.options;
-      const readonly=!metadata.length || calculated(field) || calculated(known) ||
+      const verified=!metadata.length&&table==='2Kp Personal'&&personnelFields[field.key];
+      const fallbackWritable=verified&&verified[0]===field.name&&verified[1]===field.type&&
+        rows.some(r=>Object.hasOwn(r,field.key)||Object.hasOwn(r,field.name));
+      const readonly=(!metadata.length&&!fallbackWritable) || calculated(field) || calculated(known) ||
         [field,field.data].some(info=>info && (info.editable===false || info.readonly===true ||
           info.read_only===true || info.readOnly===true));
       return [field.key,{
-        key:field.key, name:field.name, type:field.type, readonly, calculated:!!(calculated(field)||calculated(known)),
+        key:field.key, name:field.name, type:field.type, missingMetadata:!metadata.length, readonly, calculated:!!(calculated(field)||calculated(known)),
         options:Array.isArray(choices)?choices:[],
         sourceKey:field.key,linkInfo:field.data??{},linkTarget:field.data?.other_table_name??field.data?.table_name??field.data?.other_table_id??field.link_table_name
       }];
@@ -790,7 +796,7 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
   async function snapshot(table) {
     requireSource(table);
     const {rows,columns,tableId}=await readRows(table);
-    const metadata=buildFields(table,columns);
+    const metadata=buildFields(table,columns,rows);
     const surnames=new Map();
     if(table==='Personalübersicht_alt' && allowedSources.has('2Kp Personal') &&
       [...metadata.values()].some(field=>field.name==='Name' && field.type==='link')) {
@@ -911,6 +917,7 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
       const data=resultData();
       if(!data) throw Error('Lade die Datenquelle über „Aktualisieren“.');
       const current=plan();
+      if(activeTable)updateActiveEditKeys();
       if(!current.columns.some(field=>field.key===active.sort)) active.sort='';
       if(!current.columns.some(field=>field.key===active.group)) active.group='';
       updateOverview();
@@ -945,7 +952,9 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
     }
     columnWidths={};
     hiddenResultColumns=new Set();
+    linkViews.clear();
     if(!view || view.source!==source.value)return;
+    for(const [k,v] of Object.entries(view.linkColumns||{}))if(Array.isArray(v))linkViews.set(k,v);
     hiddenResultColumns=new Set(Array.isArray(view.hiddenColumns)?view.hiddenColumns:[]);
     if(typeof view.sort==='string')active.sort=view.sort;
     if(typeof view.group==='string')active.group=view.group;
@@ -955,7 +964,7 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
   }
   function savePersonalView() {
     if(!activeTable)return;
-    const view={source:source.value,sort:active.sort,direction:active.direction,group:active.group,widths:{...columnWidths},hiddenColumns:[...hiddenResultColumns]};
+    const view={linkColumns:Object.fromEntries(linkViews),source:source.value,sort:active.sort,direction:active.direction,group:active.group,widths:{...columnWidths},hiddenColumns:[...hiddenResultColumns]};
     personalViews.set(activeTable.id,view);
     try{
       const key=personalViewKey();
@@ -970,6 +979,7 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
     active.direction=templateView.direction;
     columnWidths={};
     hiddenResultColumns.clear();
+    linkViews.clear();
     personalViews.delete(activeTable.id);
     try{
       const key=personalViewKey();
@@ -978,7 +988,8 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
     updateOverview();
     renderResult();
   };
-  function resultColumnHeader(field) {
+  function resultColumnHeader(field,i) {
+    resultTable.style.removeProperty("--basis-col-"+i);
     const head=make('th',null,{scope:'col'});
     if(field.joined)head.append(make('small',tableTitle(field.table),{className:'result-column-source',title:tableTitle(field.table)}));
     head.append(make('span',field.originalName??field.name,{className:'result-column-label',title:field.name}));
@@ -989,6 +1000,7 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
     head.append(grip);
     const setWidth=value=>{
       columnWidths[field.key]=Math.max(72,Math.min(900,Math.round(value)));
+      resultTable.style.setProperty('--basis-col-'+i,(columnWidths[field.key]-20)+'px');
       head.style.width=head.style.minWidth=columnWidths[field.key]+'px';
       head.style.setProperty('--result-label-width',Math.max(32,columnWidths[field.key]-30)+'px');
     };
@@ -1123,15 +1135,46 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
   function format(value) {
     return typeof value==='boolean' ? (value?'Ja':'Nein') : window.basisDashboardDate(printValue(value));
   }
+  if(templateId){
+    const b=document.createElement('button'),note=document.createElement('span');
+    b.type='button';b.textContent='Seriendruck vorbereiten ↗';
+    b.style.cssText='background:#33656c!important;color:white!important;border:1px solid #28565c;border-radius:6px;padding:8px 12px;cursor:pointer';
+    element('result-count').after(b,note);
+    let url;
+    b.disabled=true;
+    (async()=>{
+      const hits=[];
+      for(let start=0;;start+=100){
+        const {data}=await sdk.listRows({tableName:'Links',start,limit:100});
+        const get=(r,n)=>r[n]??r[data.metadata?.find(x=>x.name===n)?.key];
+        for(const r of data.results)if(String(get(r,'Seitenname')).trim().toLowerCase()==='formularverwaltung')hits.push(get(r,'URL-Link'));
+        if(data.results.length<100)break;
+      }
+      if(hits.length!==1)throw Error();
+      url=new URL(hits[0]);if(url.protocol!=='https:'||url.username||url.password)throw Error();
+      b.disabled=false;
+    })().catch(()=>note.textContent='In Links wird ein eindeutiger HTTPS-Link für Formularverwaltung benötigt.');
+    b.onclick=()=>{try{
+      if(busy||editing||!result||activeTable?.id!==templateId)throw Error('Bitte Bearbeitung abschließen und Abfrage laden.');
+      const ids=filteredRecords().filter(r=>!selectedRows.size||selectedRows.has(r.id)).map(r=>JSON.stringify([r.id,...relationsFor(active).map(x=>r.joinedIds?.[x.table]??null)]));
+      if(!ids.length)throw Error('Keine Treffer.');
+      const filters=resultFilters.filter(f=>result.columns.some(c=>c.key===f.field)&&(noValue.has(f.op)||list(f.value).some(v=>String(v).trim()))).map(f=>({...f,name:result.columns.find(c=>c.key===f.field).name}));
+      basisSend(url.href,structuredClone({ids,filters,search:resultSearch.value,query:templateId,title:activeTable.name}),note);
+    }catch(e){note.textContent=e.message}};
+  }
   const changes=new Map(), renderedEditors=new Map();
   function editTarget(row,field){
     const table=field.table??source.value;
+    if(field.missingMetadata){
+      const raw=field.joined?row.raw?.joinedRaw:row.raw;
+      if(!raw||(!Object.hasOwn(raw,field.key)&&!Object.hasOwn(raw,field.name)))return null;
+    }
     const id=field.joined?row.joinedIds?.[table]:row.id;
     return id?JSON.stringify([table,id]):null;
   }
   function isSourceWritable(field){
     const table=field.table??source.value;
-    return allowedSources.has(table)&&(querySources[table]?.editable||field.joined&&querySources[table]?.linkedEditable);
+    return allowedSources.has(table)&&(querySources[table]?.editable||querySources[table]?.cellEditable||field.joined&&querySources[table]?.linkedEditable);
   }
   function renderEditChangeCount() {
     let fields=0;
@@ -1164,7 +1207,86 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
     if(tableId&&m.table_id&&m.other_table_id&&![m.table_id,m.other_table_id].includes(tableId))throw Error('Zieltabelle hat sich geändert.');
     const col=columns.find(c=>c.key===m.display_column_key)??columns.find(c=>c.key==='0000');
     if(!col)throw Error('Anzeigespalte der Zieltabelle fehlt.');
-    return new Map(rows.filter(r=>r._id).map(r=>[r._id,format(displayValue(rawValue(r,col),{...col,options:col.data?.options??[]},new Map()))||r._id]));
+    const records=new Map(rows.filter(r=>r._id).map(r=>[r._id,r]));
+    const opts=new Map(),fields=buildFields(table,columns);
+    opts.title=col.key;
+    opts.fields=[fields.get(col.key),...[...fields.values()].filter(c=>c.key!==col.key)];
+    opts.value=(id,c)=>String(format(displayValue(rawValue(records.get(id),c),c,new Map()))??'');
+    for(const id of records.keys())opts.set(id,opts.value(id,fields.get(col.key))||id);
+    return opts;
+  }
+  const linkViews=new Map();
+
+  function recordDialog(field,opts,initial,apply){
+
+    const dialog=make('dialog'), searchBox=make('input',null,{type:'search',placeholder:'In sichtbaren Spalten suchen …'});
+    dialog.style.cssText='width:min(980px,94vw);max-height:90vh;padding:20px;border:1px solid #87977a;border-radius:12px;background:white;color:#243521';
+    const chosen=new Set(initial), multi=field.linkInfo.is_multiple!==false;
+    const key=JSON.stringify([activeTable?.id,source.value,field.key,linkSource(field)]);
+    const visible=new Set(linkViews.get(key)||[opts.title]);
+    visible.add(opts.title);
+    const menu=make('details'),panel=make('div'),scroll=make('div'),count=make('p');
+
+    const summary=make('summary','Spalten');
+    const find=make('input',null,{type:'search',placeholder:'Spalte suchen …'});
+    find.setAttribute('aria-label','Spalten durchsuchen');
+    const empty=make('span','Keine passende Spalte');
+    empty.hidden=true;
+    const items=[];
+    const caption=()=>{summary.textContent='Spalten · '+opts.fields.filter(c=>visible.has(c.key)).length+' / '+opts.fields.length};
+    caption();
+    find.oninput=()=>{
+      const q=find.value.trim().toLocaleLowerCase('de');
+      for(const [label,name] of items){label.hidden=!name.toLocaleLowerCase('de').includes(q);label.style.display=label.hidden?'none':'flex';}
+      empty.hidden=items.some(([label])=>!label.hidden);
+    };
+    find.style.cssText='display:block;width:100%;box-sizing:border-box;margin:12px 0 8px;padding:8px 11px;background:white;border:1px solid #b6c4ae;border-radius:7px;font:inherit';
+    panel.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:7px;max-height:24vh;overflow:auto;padding:3px';
+    menu.style.cssText='margin-bottom:12px';
+    summary.style.cssText='background:#eff4eb;color:#35502f;font-weight:600;cursor:pointer;width:fit-content;font-size:.82rem;padding:3px 8px;border:1px solid #87977a;border-radius:5px';
+    menu.append(summary,find,panel,empty);
+    scroll.style.cssText='overflow:auto;max-height:48vh;margin:12px 0';
+    for(const c of opts.fields){
+      const label=make('label'),check=make('input',null,{type:'checkbox',checked:visible.has(c.key),disabled:c.key===opts.title});
+      check.style.cssText='flex:none;width:16px;height:16px;margin:0;accent-color:#496640';
+      const paint=()=>{label.style.cssText='display:flex;align-items:center;gap:9px;min-width:0;padding:9px 11px;border-radius:8px;font-size:.88rem;line-height:1.3;overflow-wrap:anywhere;cursor:'+(check.disabled?'default':'pointer')+';border:1px solid '+(check.checked?'#a1b998;background:#eaf3e6;color:#304e29':'#dce2d8;background:#fafbf9;color:#384135')};
+      paint();items.push([label,c.name]);
+      check.onchange=()=>{paint();if(check.checked)visible.add(c.key);else visible.delete(c.key);caption();linkViews.set(key,[...visible]);savePersonalView();draw()};
+      label.append(check,make('span',c.name));if(check.disabled)label.append(make('small','Fest'));
+      panel.append(label);
+    }
+    function draw(){
+      const cols=opts.fields.filter(c=>visible.has(c.key)).sort((a,b)=>Number(b.key===opts.title)-Number(a.key===opts.title)),table=make('table'),header=table.createTHead().insertRow(),body=table.createTBody();
+      table.style.cssText='width:100%;border-collapse:collapse;table-layout:auto';
+      for(const name of [...(apply?['Auswahl']:[]),...cols.map(c=>c.name)]){
+        const h=make('th',name);h.style.cssText='position:sticky;top:0;background:#334831;color:white;text-align:left;padding:9px';header.append(h)
+      }
+      const term=searchBox.value.trim().toLocaleLowerCase('de');
+      for(const id of [...chosen,...(apply?[...opts.keys()].filter(k=>!chosen.has(k)):[])]){
+        if(!opts.has(id))continue;
+        const values=cols.map(c=>opts.value(id,c));
+        if(!chosen.has(id)&&term&&!values.join(' ').toLocaleLowerCase('de').includes(term))continue;
+        const tr=body.insertRow();
+        if(apply){
+          const x=make('input',null,{type:multi?'checkbox':'radio',name:'link-choice',checked:chosen.has(id)});
+          x.setAttribute('aria-label',opts.get(id));x.style.width='auto';
+          x.onchange=()=>{if(!multi)chosen.clear();if(x.checked)chosen.add(id);else chosen.delete(id);draw()};
+          tr.insertCell().append(x);
+        }
+        for(const v of values){const td=tr.insertCell();td.textContent=v||'–';td.style.cssText='padding:9px;min-width:9rem;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid #dfe6dc;background:'+(chosen.has(id)?'#edf5e9':'white')}
+      }
+      count.textContent=apply?chosen.size+' ausgewählt · '+body.rows.length+' angezeigt':body.rows.length+' von '+chosen.size+' verknüpften Datensätzen lesbar';
+      scroll.replaceChildren(table);
+    }
+    function action(text,fn){const b=make('button',text,{type:'button'});b.onclick=fn;dialog.append(b)}
+    dialog.append(make('h3',field.name+' · '+linkSource(field)),menu);
+    if(apply){dialog.append(searchBox);searchBox.oninput=draw}
+    dialog.append(count,scroll);
+    if(apply)action('Auswahl leeren',()=>{chosen.clear();draw()});
+    action(apply?'Abbrechen':'Schließen',()=>dialog.close());
+    if(apply)action('Übernehmen',()=>{apply([...chosen]);dialog.close()});
+    dialog.onclose=()=>dialog.remove();draw();document.body.append(dialog);dialog.showModal();
+    if(apply)searchBox.focus();
   }
   function linkControl(field,initial,row){
     const box=make('div'), label=make('button','',{type:'button'});
@@ -1181,27 +1303,7 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
         if(!box.isConnected)return;
         for(const [id,n] of opts)names.set(id,n);
         if(selected.some(id=>!opts.has(id)))throw Error('Nicht alle bestehenden Verknüpfungen sind lesbar. Keine Änderung möglich.');
-        const dialog=make('dialog'), searchBox=make('input',null,{type:'search',placeholder:'Suchen …'}),listBox=make('div');
-        const multi=field.linkInfo.is_multiple!==false, chosen=new Set(selected);
-        dialog.style.cssText='width:min(490px,92vw);padding:20px;border:1px solid #87977a;border-radius:12px;background:white;color:#243521';
-        listBox.style.cssText='max-height:46vh;overflow:auto;margin:12px 0';
-        const count=make('p'),picked=make('div');
-        picked.style.cssText='max-height:22vh;overflow:auto;background:#edf2e8;border-radius:6px';
-        searchBox.setAttribute('aria-label','Verknüpfungen durchsuchen');
-        function draw(){
-          picked.replaceChildren();listBox.replaceChildren();count.textContent=chosen.size+' ausgewählt';
-          for(const [id,name] of opts){
-            if(!chosen.has(id)&&!String(name).toLowerCase().includes(searchBox.value.toLowerCase()))continue;
-            const l=make('label'),x=make('input',null,{type:multi?'checkbox':'radio',name:'link-choice',checked:chosen.has(id)});
-            l.style.cssText='display:flex;align-items:center;gap:8px;padding:7px';x.style.width='auto';
-            x.onchange=()=>{if(!multi)chosen.clear();if(x.checked)chosen.add(id);else chosen.delete(id);draw()};
-            l.append(x,String(name));(chosen.has(id)?picked:listBox).append(l)
-          }
-        }
-        const action=(t,fn)=>{const b=make('button',t,{type:'button'});b.onclick=fn;return b};
-        searchBox.oninput=draw;dialog.onclose=()=>dialog.remove();
-        dialog.append(make('h3',field.name),searchBox,count,picked,listBox,action('Auswahl leeren',()=>{chosen.clear();draw()}),action('Abbrechen',()=>dialog.close()),action('Übernehmen',()=>{box.value=[...chosen];box.oninput();dialog.close()}));
-        document.body.append(dialog);draw();dialog.showModal();searchBox.focus()
+        recordDialog(field,opts,selected,ids=>{box.value=ids;box.oninput()});
       }catch(e){alert(e.message)}finally{label.disabled=false}
     };
     return box
@@ -1243,7 +1345,7 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
   }
   function updateActiveEditKeys(){
     activeEditKeys=activeTable
-      ?editKeys(activePolicy,linkedRoleIds(activeTable),templateAccess.templateRoleIds,new Set(active.columns??[]),has('personal-bearbeiten'))
+      ?editKeys(activePolicy,linkedRoleIds(activeTable),templateAccess.templateRoleIds,new Set(active.columns??chosen().map(c=>c.key)),has('personal-bearbeiten'))
       :new Set();
   }
   function mayEditField(field){
@@ -1302,6 +1404,38 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
     element('result-data-refresh').hidden=!result.refreshing;
   }
   const resultTable=element('result-table');
+  function showCell(value){
+    const box=document.createElement('dialog');
+    box.className='basis-full';
+    box.setAttribute('aria-label','Vollständiger Zellinhalt');
+    const close=document.createElement('button');
+    close.type='button';close.textContent='Schließen';
+    close.onclick=()=>box.close();
+    box.append(close,document.createElement('hr'),document.createTextNode(value.textContent));
+    box.onclose=()=>box.remove();
+    resultTable.parentElement.append(box);box.showModal();
+  }
+  for(const event of ['mouseover','click','keydown']){
+    resultTable.addEventListener(event,e=>{
+      const v=e.target.closest('.basis-value');
+      if(!v)return;
+      if(v.scrollWidth<=v.clientWidth){v.removeAttribute('title');return;}
+      v.title=v.textContent;
+      if(event==='click'||(event==='keydown'&&e.key==='Enter')){e.preventDefault();showCell(v);}
+    });
+  }
+  const clipped=new ResizeObserver(entries=>{
+    for(const {target:v} of entries){
+      const cut=v.scrollWidth>v.clientWidth;
+      v.classList.toggle('cut',cut);
+      if(cut){v.tabIndex=0;v.setAttribute('role','button');}
+      else{v.removeAttribute('tabindex');v.removeAttribute('role');}
+    }
+  });
+  new MutationObserver(()=>{
+    clipped.disconnect();
+    resultTable.querySelectorAll('.basis-value').forEach(v=>clipped.observe(v));
+  }).observe(resultTable,{childList:true,subtree:true});
   const resultScroller=resultTable.parentElement;
   const scrollbars=['oben','unten'].map(position=>{
     const bar=make('div',null,{className:'result-horizontal-scroll result-horizontal-scroll-'+position,tabIndex:0,hidden:true});
@@ -1464,6 +1598,17 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
       checked(await sdk.batchDeleteRows({tableName:physicalSource(table),rowsIds:ids}));
     });
   }
+  const editHint=make('p',null,{className:'hint',hidden:true});
+  element('edit-actions').before(editHint);
+  function editReason(cols){
+    if(!has('personal-bearbeiten'))return 'Deiner Rolle fehlt „Arbeitsbereich bearbeiten“.';
+    const granted=cols.filter(c=>admin||activeEditKeys.has(c.key));
+    if(!granted.length)return 'Für deine Rolle ist keine Ausgabespalte zum Bearbeiten freigegeben.';
+    if(granted.every(c=>c.missingMetadata))return 'BwTable liefert keine Spalteninformationen. Bitte aktualisieren.';
+    if(granted.every(c=>!isSourceWritable(c)))return 'Für diese Datenquelle ist keine Bearbeitung freigegeben.';
+    const links=granted.filter(c=>c.type==='link').map(linkBlock).filter(Boolean);
+    return links[0]||'Die freigegebenen Spalten sind berechnet, schreibgeschützt oder haben keinen unterstützten Eingabetyp.';
+  }
   function renderResult() {
     const table=element('result-table');
     table.replaceChildren();
@@ -1501,7 +1646,10 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
     element('result-count').textContent=result ? visibleCount+' Treffer' : '';
     renderDataStatus();
     element('exports').hidden=!has('personal-export');
-    element('edit-actions').hidden=!result || (!editing&&!result.columns.some(editable));
+    const canEdit=result?.columns.some(editable);
+    editHint.hidden=!result||editing||!activeTable||!!canEdit;
+    if(!editHint.hidden)editHint.textContent='Nur Ansicht · '+editReason(result.columns);
+    element('edit-actions').hidden=!result || (!editing&&!canEdit);
     element('edit').hidden=editing || !result?.columns.some(editable);
     element('save-edits').hidden=!editing;
     element('cancel-edits').hidden=!editing;
@@ -1522,7 +1670,7 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
       selection.setAttribute('aria-label','Zeilenauswahl');
       head.append(selection);
     }
-    for(const field of visibleFields)head.append(resultColumnHeader(field));
+    visibleFields.forEach((field,i)=>head.append(resultColumnHeader(field,i)));
     if(nativeUrl)head.append(make('th','Original',{scope:'col',className:'original-row-link'}));
     const body=table.createTBody();
     let previous;
@@ -1555,11 +1703,25 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
       }
       for(const field of visibleFields) {
         const cell=line.insertCell();
+        if(field.type==='link')cell.classList.add('basis-link-cell');
         if(editing && editable(field)&&editTarget(row,field)) cell.append(editor(row,field,cell));
         else {
-          cell.textContent=format(row.values[field.key]);
+          const value=make('span',format(row.values[field.key]),{className:'basis-value'});
+          value.style.setProperty('--limit','var(--basis-col-'+visibleFields.indexOf(field)+',420px)');
+          cell.append(value);
+          if(field.type==='link'&&!linkBlock(field)){
+            const linked=linkIds(rawValue(row.raw,field));
+            if(linked.length){
+              const view=make('button','Details',{type:'button'});
+              view.onclick=async()=>{view.disabled=true;try{
+                const opts=await linkOptions(field);
+                if(view.isConnected)recordDialog(field,opts,linked,null);
+              }catch(e){alert(e.message)}finally{view.disabled=false}};
+              cell.append(' ',view);
+            }
+          }
           if(field.type==='link'&&linkBlock(field)){
-           const hint=make('button','ⓘ',{type:'button',title:linkBlock(field)});hint.onclick=()=>alert(hint.title);cell.append(hint)
+           const hint=make('button','ⓘ',{className:'basis-link-info',type:'button',title:linkBlock(field)});hint.onclick=()=>alert(hint.title);cell.append(hint)
           }
         }
       }

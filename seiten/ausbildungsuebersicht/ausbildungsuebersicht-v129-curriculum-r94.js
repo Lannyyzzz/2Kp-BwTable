@@ -6,7 +6,7 @@ const curriculumColumns={
     "Beschreibung":['dgeN',{}],
     "Voraussetzungen":['buXE',{}],
     "Nummer":['EqpE',{}],
-    "Art":['M3P6',{"539225": "BAZ", "441488": "Unterricht", "25806": "SonderLg", "523805": "Fachausbildung"}],
+    "Art":schema.Module.Art,
     "BAZ":['hHwI',{
       "579915":"COMINT Sprache",
       "740237":"COMINT TErf",
@@ -293,6 +293,11 @@ async function updateCurriculumLink(moduleId,lessonId,add) {
     return (add?'Unterricht zugeordnet.':'Unterricht aus diesem Modul entfernt.')+(method?' · '+method:'');
   });
 }
+function moduleTypes(){
+  const column=trainingColumns.get('Module')?.get('Art');
+  const choices=column?.data?.options ?? column?.options;
+  return Array.isArray(choices) ? choices.map(o=>o.name).filter(Boolean) : Object.values(schema.Module.Art[1]);
+}
 function openCurriculumEditor(table,record) {
   if(!curriculumAccess() || busy || !tables[table] || (!record && !trainingPermission(curriculumCreatePermission(table)))) return;
   const dialog=get('curriculum-dialog'),content=get('curriculum-editor');
@@ -308,8 +313,11 @@ function openCurriculumEditor(table,record) {
     const wrapper=node('label',label,type==='long'?'curriculum-full':'');
     const input=node(type==='long'?'textarea':type==='choice' || type==='people'?'select':'input');
     if(type==='choice') {
-      curriculumOption(input,'Keine Angabe','');
-      const values=distinct([...Object.values(curriculumColumns[table][field][1]),record?.[field]]);
+      const moduleType=table==='Module' && field==='Art';
+      input.required=moduleType;
+      if(moduleType)wrapper.textContent='Art *';
+      curriculumOption(input,moduleType?'Bitte Art auswählen':'Keine Angabe','');
+      const values=moduleType ? [...new Set(moduleTypes())] : distinct([...Object.values(curriculumColumns[table][field][1]),record?.[field]]);
       for(const value of values) curriculumOption(input,value,value);
     } else if(type==='people') {
       input.multiple=true;input.size=5;input.disabled=!tables['2Kp Personal'];
@@ -329,6 +337,7 @@ function openCurriculumEditor(table,record) {
     event.preventDefault();
     if(!curriculumAccess() || busy || save.disabled || (!record && !trainingPermission(curriculumCreatePermission(table)))) return;
     if(!inputs.get('Bezeichnung').input.value.trim()) {get('curriculum-editor-output').textContent='Bitte eine Bezeichnung eingeben.';return;}
+    if(table==='Module'&&!inputs.get('Art').input.value.trim()){get('curriculum-editor-output').textContent='Bitte eine Art auswählen.';return;}
     const patch={};
     for(const [field,{input,type}] of inputs) {
       if(input.disabled) continue;

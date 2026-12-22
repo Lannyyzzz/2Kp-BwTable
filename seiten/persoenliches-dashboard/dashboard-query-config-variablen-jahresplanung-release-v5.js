@@ -59,7 +59,7 @@ window.dashboardQueryConfig = {
       "Kategorie"
     ],
     "editable": false,
-    "linkedEditable": true
+    "linkedEditable": true, "cellEditable": true
   },
   "Einschiffungslisten": {
     "grant": "personal-quelle-einschiffungslisten",
@@ -74,7 +74,7 @@ window.dashboardQueryConfig = {
       "Besetzung bis"
     ],
     "editable": false,
-    "linkedEditable": true
+    "linkedEditable": true, "cellEditable": true
   },
   "Hafenplanung": {
     "grant": "personal-quelle-hafenplanung",

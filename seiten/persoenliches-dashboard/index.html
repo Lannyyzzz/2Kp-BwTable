@@ -2,20 +2,28 @@
 <html data-bw-access-pending lang="de">
 <meta name="author" content="Hauptbootsmann Henrik Bottner">
 <meta name="creator" content="Hauptbootsmann Henrik Bottner">
-<meta charset="utf-8">
-<script src="bw-native-date-picker.js" defer></script><meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="bw-kalenderwoche-v1.css">
-<script src="bw-kalenderwoche-v1.js"></script>
-<title>Persönliches Dashboard</title><link rel="stylesheet" href="basis-rollenvorschau.css"><link rel="stylesheet" href="basis-diagnose.css"><script src="basis-diagnose-11.js"></script>
-<link rel="stylesheet" href="statistik.css"><script src="statistik.js"></script>
-<link rel="stylesheet" href="dashboard-karten-basis-variablen-release-v5.css">
-<link rel="stylesheet" href="dashboard-v40-start.css">
-<link rel="stylesheet" href="sdk-debug.css">
-<link rel="stylesheet" href="bw-feedback-v19.css">
-<link rel="stylesheet" href="bw-access-screen-v1.css">
-<script src="planungsdaten-diagnose-v9.js"></script><link rel="stylesheet" href="bw-kopfzeile-v72.css">
-<link rel="stylesheet" href="bw-eintragungslisten-v1.css">
-<link rel="stylesheet" href="bw-listen-dashboard-v38.css">
+<meta charset="utf-8"><meta name="basis-build" content="261218b">
+<script>
+(async()=>{try{
+ const u=new URL(location.href);if(!/^https?:$/.test(u.protocol)||!u.pathname.endsWith('/index.html'))return;
+ const r=await fetch(u,{cache:'no-store'});if(!r.ok)return;
+ const v=new DOMParser().parseFromString(await r.text(),'text/html').querySelector('meta[name=basis-build]')?.content;
+ if(v&&v>document.querySelector('meta[name=basis-build]').content&&/^[a-z0-9]+$/.test(v)&&u.searchParams.get('basisBuild')!==v&&confirm('Neue BASIS-Version verfügbar. Jetzt neu laden? Ungespeicherte Eingaben gehen verloren.')){u.searchParams.set('basisBuild',v);location.replace(u)}
+}catch{}})()
+</script><script src="basis-transfer.js?v=261218b"></script>
+<script src="bw-native-date-picker.js?v=261218b" defer></script><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="bw-kalenderwoche-v1.css?v=261218b">
+<script src="bw-kalenderwoche-v1.js?v=261218b"></script>
+<title>Persönliches Dashboard</title><link rel="stylesheet" href="basis-rollenvorschau.css?v=261218b"><link rel="stylesheet" href="basis-diagnose.css?v=261218b"><script src="basis-diagnose-11.js?v=261218b"></script>
+<link rel="stylesheet" href="statistik.css?v=261218b"><script src="statistik.js?v=261218b"></script>
+<link rel="stylesheet" href="dashboard-karten-basis-variablen-release-v5.css?v=261218b">
+<link rel="stylesheet" href="dashboard-v40-start.css?v=261218b">
+<link rel="stylesheet" href="sdk-debug.css?v=261218b">
+<link rel="stylesheet" href="bw-feedback-v19.css?v=261218b">
+<link rel="stylesheet" href="bw-access-screen-v1.css?v=261218b">
+<script src="planungsdaten-diagnose-v9.js?v=261218b"></script><link rel="stylesheet" href="bw-kopfzeile-v72.css?v=261218b">
+<link rel="stylesheet" href="bw-eintragungslisten-v1.css?v=261218b">
+<link rel="stylesheet" href="bw-listen-dashboard-v38.css?v=261218b">
 <div id="bw-access-notice" bw-access-state="loading">
   <div class="bw-access-card" role="status" aria-atomic="true">
     <img src="wappen.png" width="343" height="420" alt="" fetchpriority="high">
@@ -23,19 +31,19 @@
     <p id="bw-access-detail" hidden></p>
   </div>
 </div>
-<script src="bw-access-screen-v1.js"></script>
+<script src="bw-access-screen-v1.js?v=261218b"></script>
 <header class="bw-unified-header">
   <div class="bw-header-inner">
     <div class="bw-header-identity">
       <div class="bw-header-mark"><img src="wappen.png" alt=""></div>
       <div>
         <p class="bw-brand"><span class="bw-brand-name" tabindex="0" aria-describedby="bw-brand-tooltip">BASIS</span><span class="bw-brand-tooltip" id="bw-brand-tooltip" role="tooltip">BASIS – Buchungs-, Ausbildungs-, Stammdaten- und Informationssystem</span> – Personal- und Ausbildungsübersicht 2. Kompanie</p>
-        <div class="bw-header-title-line"><h1>Persönliches Dashboard</h1><small class="bw-header-version" title="Paketversion" hidden>V18</small></div>
+        <div class="bw-header-title-line"><h1>Persönliches Dashboard</h1><small class="bw-header-version" title="Paketversion" hidden>V25</small></div>
         <div class="bw-header-account"><small id="bw-current-user" hidden role="status"></small><span class="bw-header-account-placeholder">Konto: Wird ermittelt<br>Rollen: —</span></div>
       </div>
     </div>
     <div class="bw-header-actions" role="group" aria-label="Seitenaktionen">
-      <button type="button" class="bw-header-action bw-start-button" data-home="[data-page=&quot;Übersicht&quot;]">Startseite</button><script src="bw-start-v53.js"></script>
+      <button type="button" class="bw-header-action bw-start-button" data-home="[data-page=&quot;Übersicht&quot;]">Startseite</button><script src="bw-start-v53.js?v=261218b"></script>
       <button class="bw-header-action" type="button" id="dashboard-refresh" hidden>Aktualisieren</button>
       <button class="bw-header-action" type="button" id="bw-feedback-open" data-page="Dashboard" hidden>Feedback</button>
     </div>
@@ -87,7 +95,7 @@
 </form>
 </dialog>
 
-<template id="dashboard-query-template"><link rel="stylesheet" href="personal-v12-abfragetabellen-variablen-verknuepfung-release-v5.css"><button id="personal-refresh" type="button">Aktualisieren</button><button id="bw-feedback-open" type="button" hidden>Feedback</button><nav id="personal-nav" class="personal-nav" aria-label="Abfrage-Assistent"><button type="button" id="personal-query-tab" aria-current="page">Abfragen</button><div id="personal-table-tabs"></div></nav>
+<template id="dashboard-query-template"><link rel="stylesheet" href="personal-v12-abfragetabellen-variablen-verknuepfung-release-v5.css?v=261218b"><button id="personal-refresh" type="button">Aktualisieren</button><button id="bw-feedback-open" type="button" hidden>Feedback</button><nav id="personal-nav" class="personal-nav" aria-label="Abfrage-Assistent"><button type="button" id="personal-query-tab" aria-current="page">Abfragen</button><div id="personal-table-tabs"></div></nav>
 <main id="abfragen">
   <section id="personal-favorites" class="panel" aria-labelledby="favorites-heading" hidden>
     <h2 id="favorites-heading">Favoriten</h2>
@@ -230,7 +238,7 @@
   </form>
 </dialog></template>
 <template id="dashboard-igf-template">
-  <link rel="stylesheet" href="ktf-v14.css">
+  <link rel="stylesheet" href="ktf-v14.css?v=261218b">
   <p id="ktf-status" class="ktf-meta" role="status"></p>
   <div id="ktf-content" hidden>
     <div id="ktf-own-overview"></div>
@@ -246,11 +254,11 @@
   </div>
 </template>
 
-<script src="datum-v11.js"></script><script defer src="seatable-sdk-1.0.2.js"></script>
-<script defer src="dashboard-config-abfragetabellen-variablen-verknuepfung-jahresplanung-release-v6.js"></script>
-<script defer src="account-label-v35.js"></script>
-<script defer src="dashboard-v35-schema-ladefolge.js"></script>
-<script defer src="bw-role-resolution-v74.js"></script><script defer src="dashboard-v35-access-ladekarte-paket62-v74-basis-fix-ladefolge-rollenauswahl-arbeitsrechte-variablen.js"></script>
-<script src="bw-links-v1.js"></script>
-<script defer src="basis-release-header.js"></script>
-</html>
+<script src="datum-v11.js?v=261218b"></script><script defer src="seatable-sdk-1.0.2.js?v=261218b"></script>
+<script defer src="dashboard-config-abfragetabellen-variablen-verknuepfung-jahresplanung-release-v6.js?v=261218b"></script>
+<script defer src="account-label-v35.js?v=261218b"></script>
+<script defer src="dashboard-v35-schema-ladefolge.js?v=261218b"></script>
+<script defer src="bw-role-resolution-v74.js?v=261218b"></script><script defer src="dashboard-v35-access-ladekarte-paket62-v74-basis-fix-ladefolge-rollenauswahl-arbeitsrechte-variablen.js?v=261218b"></script>
+<script src="bw-links-v1.js?v=261218b"></script>
+<script defer src="basis-release-header.js?v=261218b"></script>
+<small>BASIS · Test 261218b</small><link rel="stylesheet" href="meldung.css?v=261218b"><script defer src="meldung.js?v=261218b" data-mode="read"></script></html>

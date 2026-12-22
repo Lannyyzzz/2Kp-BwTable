@@ -1102,7 +1102,9 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
       }catch{}
     }
     columnWidths={};
+    linkViews.clear();
     if(!view || view.source!==source.value)return;
+    for(const [k,v] of Object.entries(view.linkColumns||{}))if(Array.isArray(v))linkViews.set(k,v);
     if(typeof view.sort==='string')active.sort=view.sort;
     if(typeof view.group==='string')active.group=view.group;
     if(['asc','desc'].includes(view.direction))active.direction=view.direction;
@@ -1111,7 +1113,7 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
   }
   function savePersonalView() {
     if(!activeTable)return;
-    const view={source:source.value,sort:active.sort,direction:active.direction,group:active.group,widths:{...columnWidths}};
+    const view={linkColumns:Object.fromEntries(linkViews),source:source.value,sort:active.sort,direction:active.direction,group:active.group,widths:{...columnWidths}};
     personalViews.set(activeTable.id,view);
     try{
       const key=personalViewKey();
@@ -1125,6 +1127,7 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
     active.group=available.has(templateView.group) ? templateView.group : '';
     active.direction=templateView.direction;
     columnWidths={};
+    linkViews.clear();if(result)linkedResults.delete(result);
     personalViews.delete(activeTable.id);
     try{
       const key=personalViewKey();
@@ -1316,7 +1319,75 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
     if(tableId&&m.table_id&&m.other_table_id&&![m.table_id,m.other_table_id].includes(tableId))throw Error('Zieltabelle hat sich geändert.');
     const col=columns.find(c=>c.key===m.display_column_key)??columns.find(c=>c.key==='0000');
     if(!col)throw Error('Anzeigespalte der Zieltabelle fehlt.');
-    return new Map(rows.filter(r=>r._id).map(r=>[r._id,format(displayValue(rawValue(r,col),{...col,options:col.data?.options??[]},new Map()))||r._id]));
+    const records=new Map(rows.filter(r=>r._id).map(r=>[r._id,r]));
+    const opts=new Map(),fields=buildFields(table,columns);
+    opts.title=col.key;
+    opts.fields=[fields.get(col.key),...[...fields.values()].filter(c=>c.key!==col.key)];
+    opts.value=(id,c)=>String(format(displayValue(rawValue(records.get(id),c),c,new Map()))??'');
+    for(const id of records.keys())opts.set(id,opts.value(id,fields.get(col.key))||id);
+    return opts;
+  }
+  const linkViews=new Map();
+  const linkedResults=new WeakMap();
+  function linkedText(ids,opts,column){
+    return ids.map(id=>opts.has(id)?(opts.value(id,column)||'–'):'–').join(' · ');
+  }
+  function recordDialog(field,opts,initial,apply){
+    const owner=result;
+    const dialog=make('dialog'), searchBox=make('input',null,{type:'search',placeholder:'In sichtbaren Spalten suchen …'});
+    dialog.style.cssText='width:min(980px,94vw);max-height:90vh;padding:20px;border:1px solid #87977a;border-radius:12px;background:white;color:#243521';
+    const chosen=new Set(initial), multi=field.linkInfo.is_multiple!==false;
+    const key=JSON.stringify([activeTable?.id,source.value,field.key,linkSource(field)]);
+    const visible=new Set(linkViews.get(key)||[opts.title]);
+    visible.add(opts.title);
+    const menu=make('details'),panel=make('div'),scroll=make('div'),count=make('p');
+    panel.style.cssText='display:flex;flex-wrap:wrap;gap:12px;padding:12px';
+    menu.append(make('summary','Spalten ein- und ausblenden'),panel);
+    scroll.style.cssText='overflow:auto;max-height:48vh;margin:12px 0';
+    for(const c of opts.fields){
+      const label=make('label'),check=make('input',null,{type:'checkbox',checked:visible.has(c.key),disabled:c.key===opts.title});
+      check.style.width='auto';
+      check.onchange=()=>{if(check.checked)visible.add(c.key);else visible.delete(c.key);linkViews.set(key,[...visible]);savePersonalView();draw()};
+      label.append(check,' '+c.name);panel.append(label);
+    }
+    function draw(){
+      const cols=opts.fields.filter(c=>visible.has(c.key)),table=make('table'),header=table.createTHead().insertRow(),body=table.createTBody();
+      table.style.cssText='width:100%;border-collapse:collapse;table-layout:auto';
+      for(const name of [...(apply?['Auswahl']:[]),...cols.map(c=>c.name)]){
+        const h=make('th',name);h.style.cssText='position:sticky;top:0;background:#334831;color:white;text-align:left;padding:9px';header.append(h)
+      }
+      const term=searchBox.value.trim().toLocaleLowerCase('de');
+      for(const id of [...chosen,...(apply?[...opts.keys()].filter(k=>!chosen.has(k)):[])]){
+        if(!opts.has(id))continue;
+        const values=cols.map(c=>opts.value(id,c));
+        if(!chosen.has(id)&&term&&!values.join(' ').toLocaleLowerCase('de').includes(term))continue;
+        const tr=body.insertRow();
+        if(apply){
+          const x=make('input',null,{type:multi?'checkbox':'radio',name:'link-choice',checked:chosen.has(id)});
+          x.setAttribute('aria-label',opts.get(id));x.style.width='auto';
+          x.onchange=()=>{if(!multi)chosen.clear();if(x.checked)chosen.add(id);else chosen.delete(id);draw()};
+          tr.insertCell().append(x);
+        }
+        for(const v of values){const td=tr.insertCell();td.textContent=v||'–';td.style.cssText='padding:9px;min-width:9rem;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid #dfe6dc;background:'+(chosen.has(id)?'#edf5e9':'white')}
+      }
+      count.textContent=apply?chosen.size+' ausgewählt · '+body.rows.length+' angezeigt':body.rows.length+' von '+chosen.size+' verknüpften Datensätzen lesbar';
+      scroll.replaceChildren(table);
+    }
+    function action(text,fn){const b=make('button',text,{type:'button'});b.onclick=fn;dialog.append(b)}
+    dialog.append(make('h3',field.name+' · '+linkSource(field)),menu);
+    if(apply){dialog.append(searchBox);searchBox.oninput=draw}
+    if(!apply&&!initial.length){menu.open=true;dialog.append(make('p','Die ausgewählten Spalten erscheinen rechts neben dem Verlinkungsfeld.'))}else dialog.append(count,scroll);
+    if(apply)action('Auswahl leeren',()=>{chosen.clear();draw()});
+    action(apply?'Abbrechen':'Schließen',()=>dialog.close());
+    if(apply)action('Übernehmen',()=>{apply([...chosen]);dialog.close()});
+    dialog.onclose=()=>{
+      dialog.remove();
+      if(!owner||owner!==result||linkBlock(field))return;
+      if(!linkedResults.has(owner))linkedResults.set(owner,new Map());
+      linkedResults.get(owner).set(field.key,{opts,cols:opts.fields.filter(c=>visible.has(c.key)&&c.key!==opts.title)});
+      renderResult();
+    };draw();document.body.append(dialog);dialog.showModal();
+    if(apply)searchBox.focus();
   }
   function linkControl(field,initial,row){
     const box=make('div'), label=make('button','',{type:'button'});
@@ -1333,27 +1404,7 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
         if(!box.isConnected)return;
         for(const [id,n] of opts)names.set(id,n);
         if(selected.some(id=>!opts.has(id)))throw Error('Nicht alle bestehenden Verknüpfungen sind lesbar. Keine Änderung möglich.');
-        const dialog=make('dialog'), searchBox=make('input',null,{type:'search',placeholder:'Suchen …'}),listBox=make('div');
-        const multi=field.linkInfo.is_multiple!==false, chosen=new Set(selected);
-        dialog.style.cssText='width:min(490px,92vw);padding:20px;border:1px solid #87977a;border-radius:12px;background:white;color:#243521';
-        listBox.style.cssText='max-height:46vh;overflow:auto;margin:12px 0';
-        const count=make('p'),picked=make('div');
-        picked.style.cssText='max-height:22vh;overflow:auto;background:#edf2e8;border-radius:6px';
-        searchBox.setAttribute('aria-label','Verknüpfungen durchsuchen');
-        function draw(){
-          picked.replaceChildren();listBox.replaceChildren();count.textContent=chosen.size+' ausgewählt';
-          for(const [id,name] of opts){
-            if(!chosen.has(id)&&!String(name).toLowerCase().includes(searchBox.value.toLowerCase()))continue;
-            const l=make('label'),x=make('input',null,{type:multi?'checkbox':'radio',name:'link-choice',checked:chosen.has(id)});
-            l.style.cssText='display:flex;align-items:center;gap:8px;padding:7px';x.style.width='auto';
-            x.onchange=()=>{if(!multi)chosen.clear();if(x.checked)chosen.add(id);else chosen.delete(id);draw()};
-            l.append(x,String(name));(chosen.has(id)?picked:listBox).append(l)
-          }
-        }
-        const action=(t,fn)=>{const b=make('button',t,{type:'button'});b.onclick=fn;return b};
-        searchBox.oninput=draw;dialog.onclose=()=>dialog.remove();
-        dialog.append(make('h3',field.name),searchBox,count,picked,listBox,action('Auswahl leeren',()=>{chosen.clear();draw()}),action('Abbrechen',()=>dialog.close()),action('Übernehmen',()=>{box.value=[...chosen];box.oninput();dialog.close()}));
-        document.body.append(dialog);draw();dialog.showModal();searchBox.focus()
+        recordDialog(field,opts,selected,ids=>{box.value=ids;box.oninput()});
       }catch(e){alert(e.message)}finally{label.disabled=false}
     };
     return box
@@ -1629,7 +1680,37 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
       selection.setAttribute('aria-label','Zeilenauswahl');
       head.append(selection);
     }
-    for(const field of visibleFields)head.append(resultColumnHeader(field));
+    const extras=new Map();
+    for(const field of visibleFields){
+      const header=resultColumnHeader(field);head.append(header);
+      if(field.type!=='link'||linkBlock(field))continue;
+      const button=make('button','Spalten',{type:'button'});
+      button.onclick=async event=>{
+        event.stopPropagation();button.disabled=true;
+        try{const opts=await linkOptions(field);
+          if(button.isConnected)recordDialog(field,opts,[],null);
+        }catch(e){alert(e.message)}finally{button.disabled=false}
+      };
+      header.append(' ',button);
+      const extra=linkedResults.get(result)?.get(field.key);
+      if(!extra){
+        const owner=result,key=JSON.stringify([activeTable?.id,source.value,field.key,linkSource(field)]);
+        const saved=linkViews.get(key);
+        if(saved?.length>1){
+          if(!linkedResults.has(owner))linkedResults.set(owner,new Map());
+          const cache=linkedResults.get(owner);
+          cache.set(field.key,{cols:[]});
+          linkOptions(field).then(opts=>{
+            if(result!==owner||cache!==linkedResults.get(owner)||saved!==linkViews.get(key)||linkBlock(field))return;
+            cache.set(field.key,{opts,cols:opts.fields.filter(c=>c.key!==opts.title&&saved.includes(c.key))});
+            renderResult();
+          }).catch(()=>{button.title='Zusatzspalten konnten nicht geladen werden. Zum erneuten Laden öffnen.'});
+        }
+        continue;
+      }
+      extras.set(field.key,extra);
+      for(const col of extra.cols)head.append(make('th',col.name,{scope:'col',title:field.name+' · '+col.name}));
+    }
     if(nativeUrl)head.append(make('th','Original',{scope:'col',className:'original-row-link'}));
     const body=table.createTBody();
     let previous;
@@ -1662,9 +1743,25 @@ globalThis.mountBasisQuery = function mountBasisQuery({root=document,access=glob
       }
       for(const field of visibleFields) {
         const cell=line.insertCell();
+        const extra=extras.get(field.key);
+        if(extra){
+          const ids=linkIds(rawValue(row.raw,field));
+          for(const col of extra.cols)line.insertCell().textContent=linkedText(ids,extra.opts,col);
+        }
         if(editing && editable(field)&&editTarget(row,field)) cell.append(editor(row,field,cell));
         else {
           cell.textContent=format(row.values[field.key]);
+          if(field.type==='link'&&!linkBlock(field)){
+            const linked=linkIds(rawValue(row.raw,field));
+            if(linked.length){
+              const view=make('button','Details',{type:'button'});
+              view.onclick=async()=>{view.disabled=true;try{
+                const opts=await linkOptions(field);
+                if(view.isConnected)recordDialog(field,opts,linked,null);
+              }catch(e){alert(e.message)}finally{view.disabled=false}};
+              cell.append(' ',view);
+            }
+          }
           if(field.type==='link'&&linkBlock(field)){
            const hint=make('button','ⓘ',{type:'button',title:linkBlock(field)});hint.onclick=()=>alert(hint.title);cell.append(hint)
           }

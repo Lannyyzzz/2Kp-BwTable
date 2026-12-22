@@ -213,6 +213,10 @@ globalThis.bwEintragungslisten = (() => {
           heading.append(element(dashboard?'h5':'h4',row.title));
           const actions = element('div',null,'bw-listen-card-actions');
           const own = data.own(row);
+          if(dashboard){
+            card.style.backgroundColor=own?'#e7f4e5':'#fff';
+            if(own)heading.append(element('small','✓ Eingetragen'));
+          }
           const status = element('p',null,'bw-listen-status');
           status.setAttribute('role','status');
           if (data.may('selbst')) actions.append(button(own?'Mich austragen':'Mich eintragen',async event=>{
@@ -257,12 +261,7 @@ globalThis.bwEintragungslisten = (() => {
       target.append(grid);
     }
     if (!dashboard) { groups(host,data.rows()); return; }
-    for (const [heading,joined] of [['Ich bin eingetragen',true],['Ich bin nicht eingetragen',false]]) {
-      const block=element('section',null,'bw-listen-block');
-      block.append(element('h3',heading));
-      groups(block,data.rows().filter(row=>data.own(row)===joined));
-      host.append(block);
-    }
+    groups(host,data.rows());
   }
   return {connect, render};
 })();

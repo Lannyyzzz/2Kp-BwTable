@@ -25,3 +25,12 @@
 @media (max-width: 475px) {
   #content .bw-listen-dashboard-grid .bw-listen-station { grid-template-columns: minmax(0,1fr); }
 }
+
+#content .bw-listen-dashboard-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:1rem}
+#content .bw-listen-dashboard-grid .bw-listen-station {grid-template-columns:minmax(0,1fr)}
+#content .bw-listen-dashboard-grid .bw-listen-card {height:auto;max-height:22rem}
+
+.basis-meldelisten{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(min(100%,17rem),1fr);gap:.8rem;overflow:auto;max-width:100%}
+.basis-meldestelle{display:flex;flex-direction:column;gap:.45rem;min-width:0}
+.basis-meldestelle h4{margin:.4rem 0}
+#content .basis-meldestelle .dashboard-report,#content .basis-meldestelle .dashboard-report-row{background:#e7f4e5}
